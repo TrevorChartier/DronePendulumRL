@@ -1,3 +1,8 @@
+"""" 
+This is the most realistic environment we have. It uses the higher fidelity
+Starling simulator in 3D. Use this environment for training policies to be deployed
+onto the real drone.
+"""
 import gymnasium as gym
 import numpy as np
 
@@ -12,7 +17,7 @@ from drone_pendulum.starling_simulation.state import BatchedDroneState
 class StarlingPendulumEnv(gym.Env):
     """Position-action environment using the identified Starling dynamics."""
 
-    metadata = {"render_modes": ["rgb_array"], "render_fps": 100}
+    metadata = {"render_modes": ["rgb_array"], "render_fps": 10}
 
     def __init__(
         self,
