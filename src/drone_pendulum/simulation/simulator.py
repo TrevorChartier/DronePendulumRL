@@ -18,13 +18,19 @@ class DronePendulumSimulator:
     """Manages the MuJoCo simulation and drone actuation."""
 
     def __init__(self, model_path: str, *, drone_body_name: str = "drone") -> None:
-        """
-        Initialize the simulation.
+        """Load the MuJoCo model and initialize its actuation controller.
 
         Parameters
         ----------
         model_path : str
-            Path to the MJCF model file.
+            MJCF scene path.
+        drone_body_name : str
+            Name of the drone body in the scene.
+
+        Returns
+        -------
+        None
+            Initializes the simulator.
         """
         self.drone_model = DronePendulumModel(model_path, drone_body_name=drone_body_name)
         self.actuation = Actuation(self.drone_model)
@@ -38,7 +44,20 @@ class DronePendulumSimulator:
         joint_positions: np.ndarray | None = None,
         joint_velocities: np.ndarray | None = None,
     ) -> None:
-        """Reset simulation and optionally set initial pendulum conditions."""
+        """Reset physics data and optionally set both initial joint angles and rates.
+
+        Parameters
+        ----------
+        joint_positions : numpy.ndarray, shape (2,), or None
+            Initial angles in rad. Supply with joint_velocities.
+        joint_velocities : numpy.ndarray, shape (2,), or None
+            Initial rates in rad/s. Supply with joint_positions.
+
+        Returns
+        -------
+        None
+            Updates simulation data in place.
+        """
 
         mujoco.mj_resetData(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)
@@ -55,15 +74,19 @@ class DronePendulumSimulator:
             )
 
     def step(self, action: np.ndarray, n_substeps: int = 1) -> None:
-        """
-        Apply a control action and advance the physics simulation.
+        """Apply the normalized command and advance the requested number of physics steps.
 
         Parameters
         ----------
-        action : np.ndarray, shape (4,)
-            Normalized control action.
-        n_substeps : int, default=1
-            Number of MuJoCo physics steps to execute.
+        action : numpy.ndarray, shape (4,)
+            Normalized collective thrust and three body-rate commands.
+        n_substeps : int
+            Number of MuJoCo steps to take.
+
+        Returns
+        -------
+        None
+            Updates simulation data in place.
         """
         if n_substeps < 1:
             raise ValueError("n_substeps must be at least 1.")
@@ -73,15 +96,13 @@ class DronePendulumSimulator:
             mujoco.mj_step(self.model, self.data)
 
     def get_state(self) -> dict[str, np.ndarray]:
-        """
-        Return the current physical state of the system.
+        """Collect the current physical state in arrays independent of the simulator.
 
         Returns
         -------
-        dict[str, np.ndarray]
-            Physical state quantities, including drone position,
-            orientation, linear and angular velocity, and pendulum
-            joint positions and velocities.
+        dict[str, numpy.ndarray]
+            World position and velocity (3,) each, quaternion (4,), body rates (3,), and
+            joint angles and rates (2,) each.
         """
         return {
             "drone_position": self.drone_model.get_drone_position(),
@@ -95,14 +116,33 @@ class DronePendulumSimulator:
         }
 
     def render(self, width: int = 640, height: int = 480) -> np.ndarray:
-        """Return an RGB frame of the current simulation state."""
+        """Render the current state and reuse the renderer after its first call.
+
+        Parameters
+        ----------
+        width : int
+            Frame width in pixels when creating the renderer.
+        height : int
+            Frame height in pixels when creating the renderer.
+
+        Returns
+        -------
+        numpy.ndarray, uint8, shape (H, W, 3)
+            RGB frame at the cached renderer's dimensions.
+        """
         if self._renderer is None:
             self._renderer = mujoco.Renderer(self.model, height=height, width=width)
         self._renderer.update_scene(self.data)
         return self._renderer.render().copy()
 
     def close(self) -> None:
-        """Release optional rendering resources."""
+        """Release the cached renderer if one exists.
+
+        Returns
+        -------
+        None
+            Closes resources in place.
+        """
         if self._renderer is not None:
             self._renderer.close()
             self._renderer = None

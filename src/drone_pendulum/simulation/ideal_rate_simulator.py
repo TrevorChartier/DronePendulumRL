@@ -10,6 +10,22 @@ class IdealRateSimulator(DronePendulumSimulator):
     """Accept collective thrust in newtons and body rates in rad/s."""
 
     def step(self, action: np.ndarray, n_substeps: int = 1) -> None:
+        """Advance the simulation with instantaneous body-rate tracking and thrust along
+        body Z.
+
+        Parameters
+        ----------
+        action : array-like, shape (4,)
+            Nonnegative collective thrust in N followed by roll, pitch, and yaw rates in
+            rad/s.
+        n_substeps : int
+            Number of MuJoCo steps to take.
+
+        Returns
+        -------
+        None
+            Updates simulation state in place.
+        """
         action = np.asarray(action, dtype=float)
         if action.shape != (4,) or not np.all(np.isfinite(action)):
             raise ValueError("Expected four finite values: [thrust, p, q, r].")

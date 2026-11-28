@@ -81,12 +81,18 @@ _PHYSICAL_GEAR_YAW = np.array([
 
 
 def build_starling2max_mixer(*, use_physical_mixer: bool = False) -> np.ndarray:
-    """Return the 4x4 matrix M such that [f_z, tau_x, tau_y, tau_z] = M @ u.
+    """Build the matrix that maps rotor thrusts to collective thrust and body torques.
 
-    Args:
-        use_physical_mixer: when True, use Starling 2 Max MJCF geometry; when
-            False (default), use CA_ROTOR values from the 2026-07-30 position
-            mode ulog so the sim mixer matches logged PX4 flights.
+    Parameters
+    ----------
+    use_physical_mixer : bool
+        Use the Starling 2 Max MJCF geometry when true or the logged PX4 rotor layout
+        otherwise.
+
+    Returns
+    -------
+    numpy.ndarray, shape (4, 4)
+        Mixer with output rows for collective thrust and roll, pitch, and yaw torques.
     """
     if use_physical_mixer:
         rotor_x = _PHYSICAL_ROTOR_X
@@ -106,19 +112,35 @@ def build_starling2max_mixer(*, use_physical_mixer: bool = False) -> np.ndarray:
 
 
 def _vee(W: np.ndarray) -> np.ndarray:
-    """so(3) vee: skew-symmetric 3x3 -> 3-vector."""
+    """Extract the axis coefficients of a skew-symmetric matrix.
+
+    Parameters
+    ----------
+    W : numpy.ndarray, shape (3, 3)
+        Skew-symmetric matrix.
+
+    Returns
+    -------
+    numpy.ndarray, shape (3,)
+        Coefficients ordered as W[2, 1], W[0, 2], W[1, 0].
+    """
     return np.array([W[2, 1], W[0, 2], W[1, 0]])
 
 
 def _body_inertia_tensor(model: mujoco.MjModel, body_id: int) -> np.ndarray:
-    """Return the 3x3 inertia tensor of a body expressed in *body* frame.
+    """Rotate MuJoCo's principal-axis inertia into the body frame.
 
-    MuJoCo stores body inertia as the diagonal in the body's principal-axes
-    frame (model.body_inertia) plus the rotation from principal axes to body
-    frame (model.body_iquat as a quaternion). When the principal axes are
-    not aligned with the body axes (e.g. an asymmetric airframe), we must
-    rotate the diagonal tensor before using it:
-        I_body = R(iquat) diag(I_principal) R(iquat)^T.
+    Parameters
+    ----------
+    model : mujoco.MjModel
+        Model containing the principal inertia and inertial quaternion.
+    body_id : int
+        Index of the body to inspect.
+
+    Returns
+    -------
+    numpy.ndarray, shape (3, 3)
+        Body-frame inertia tensor in kg·m².
     """
     iquat = np.asarray(model.body_iquat[body_id], dtype=float)
     R_flat = np.zeros(9)
@@ -156,19 +178,34 @@ class SE3Controller:
         g: float = 9.81,
         use_physical_mixer: bool = False,
     ) -> None:
-        """Build a controller bound to a drone body in a MuJoCo model.
+        """Bind the geometric controller to a drone body and cache its mass, inertia,
+        gains, and inverse mixer.
 
-        Args:
-            model: MjModel containing the drone.
-            drone_body_id: body id of the Starling 2 Max root body.
-            kp, kv: world-frame position / velocity gains (3-vec, 1/s^2 and 1/s)
-                in the same acceleration units as PX4 ``MPC_*_P`` and
-                ``MPC_*_VEL_P_ACC``; multiplied by mass in ``compute_thrusts``.
-            k_R, k_Omega: body-frame attitude / angular-rate gains (3-vec).
-            T_max: per-rotor thrust upper bound from the prop curve at max RPM (N).
-            g: gravity magnitude (m/s^2).
-            use_physical_mixer: when True, use MJCF rotor geometry; default
-                False uses the CA_ROTOR layout from the 2026-07-30 position log.
+        Parameters
+        ----------
+        model : mujoco.MjModel
+            Model containing the drone.
+        drone_body_id : int
+            Index of the drone body.
+        kp : numpy.ndarray, shape (3,)
+            World-frame position gains in 1/s².
+        kv : numpy.ndarray, shape (3,)
+            World-frame velocity gains in 1/s.
+        k_R : numpy.ndarray, shape (3,)
+            Body-frame attitude gains.
+        k_Omega : numpy.ndarray, shape (3,)
+            Body-frame angular-rate gains.
+        T_max : float
+            Per-rotor thrust limit in N.
+        g : float
+            Gravity magnitude in m/s².
+        use_physical_mixer : bool
+            Choose MJCF rotor geometry instead of the logged PX4 layout.
+
+        Returns
+        -------
+        None
+            Initializes the controller.
         """
         self._drone_id = int(drone_body_id)
         self._m = float(model.body_mass[self._drone_id])
@@ -183,10 +220,24 @@ class SE3Controller:
 
     @property
     def mass(self) -> float:
+        """Read the mass cached from the drone body.
+
+        Returns
+        -------
+        float
+            Body mass in kg.
+        """
         return self._m
 
     @property
     def inertia(self) -> np.ndarray:
+        """Read the cached body-frame inertia tensor.
+
+        Returns
+        -------
+        numpy.ndarray, shape (3, 3)
+            Inertia tensor in kg·m².
+        """
         return self._J
 
     def compute_thrusts(
@@ -198,19 +249,27 @@ class SE3Controller:
         yaw_d: float,
         yaw_rate_d: float,
     ) -> np.ndarray:
-        """Compute per-rotor thrusts to track a full trajectory state.
+        """Compute rotor thrusts to track a full trajectory reference.
 
-        Args:
-            drone_state: current drone state (position, velocity, rotation
-                matrix, body-frame angular velocity).
-            p_d, v_d, a_d: world-frame desired position (m), velocity (m/s),
-                and acceleration (m/s^2).
-            yaw_d: desired yaw in radians.
-            yaw_rate_d: desired yaw rate in rad/s.
+        Parameters
+        ----------
+        drone_state : DroneState
+            Current position, velocity, rotation, and body-frame angular velocity.
+        p_d : numpy.ndarray, shape (3,)
+            Desired world-frame position in m.
+        v_d : numpy.ndarray, shape (3,)
+            Desired world-frame velocity in m/s.
+        a_d : numpy.ndarray, shape (3,)
+            Desired world-frame acceleration in m/s².
+        yaw_d : float
+            Desired yaw in rad.
+        yaw_rate_d : float
+            Desired yaw rate in rad/s.
 
-        Returns:
-            np.ndarray of shape (4,), per-rotor thrust in N, clipped to
-            [0, T_max].
+        Returns
+        -------
+        numpy.ndarray, shape (4,)
+            Per-rotor thrusts in N clipped to [0, T_max].
         """
         p = drone_state.position
         v = drone_state.velocity
@@ -275,7 +334,18 @@ class SE3Controller:
 
 
 def _vee_batch(W: np.ndarray) -> np.ndarray:
-    """Batched so(3) vee: ``(N, 3, 3)`` skew-symmetric -> ``(N, 3)``."""
+    """Extract axis coefficients from a batch of skew-symmetric matrices.
+
+    Parameters
+    ----------
+    W : numpy.ndarray, shape (N, 3, 3)
+        Batch of N skew-symmetric matrices.
+
+    Returns
+    -------
+    numpy.ndarray, shape (N, 3)
+        One coefficient vector per matrix.
+    """
     return np.stack([W[:, 2, 1], W[:, 0, 2], W[:, 1, 0]], axis=-1)
 
 
@@ -304,12 +374,22 @@ class LocalWaypointController:
         drone_body_id: int,
         **se3_kwargs,
     ) -> None:
-        """Build a local-waypoint controller bound to a model.
+        """Initialize a batched waypoint controller using the single-drone controller's
+        model and gains.
 
-        Args:
-            model: MjModel containing the drone (used to read mass / inertia).
-            drone_body_id: body id of the Starling 2 Max root body.
-            **se3_kwargs: forwarded to `SE3Controller` (gains, T_max, g, ...).
+        Parameters
+        ----------
+        model : mujoco.MjModel
+            Model containing the drone.
+        drone_body_id : int
+            Index of the drone body.
+        **se3_kwargs : dict[str, object]
+            Gain, thrust limit, gravity, and mixer overrides forwarded to SE3Controller.
+
+        Returns
+        -------
+        None
+            Initializes the controller.
         """
         single = SE3Controller(model, drone_body_id, **se3_kwargs)
         self._mass = float(single.mass)
@@ -328,17 +408,21 @@ class LocalWaypointController:
         actions: np.ndarray,
         yaw_d: float | np.ndarray = _DEFAULT_YAW,
     ) -> np.ndarray:
-        """Compute ``(N, 4)`` per-rotor thrusts for the batched state + actions.
+        """Compute rotor thrust commands for a batch of waypoint targets.
 
-        Args:
-            states: batched world state (N envs).
-            actions: shape ``(N, 3)`` mixed-frame action; xy is added to
-                the drone's current world xy, z is absolute altitude.
-            yaw_d: scalar (broadcast to every env) or shape ``(N,)`` per-env
-                yaw setpoint (rad).
+        Parameters
+        ----------
+        states : BatchedDroneState
+            Current world and body state for N drones.
+        actions : numpy.ndarray, shape (N, 3)
+            World-frame horizontal offsets and absolute altitude in m.
+        yaw_d : float or numpy.ndarray, shape (N,)
+            Common or per-drone yaw targets in rad.
 
-        Returns:
-            ``(N, 4)`` per-rotor thrust in N, clipped to ``[0, T_max]``.
+        Returns
+        -------
+        numpy.ndarray, shape (N, 4)
+            Per-rotor thrusts in N clipped to [0, T_max].
         """
         actions = np.asarray(actions, dtype=float)
         n = states.num_envs
@@ -421,7 +505,13 @@ class LocalWaypointController:
 
     @property
     def hover_thrust_per_rotor(self) -> float:
-        """Return the steady per-rotor thrust that balances vehicle weight."""
+        """Compute the per-rotor load needed to balance the cached drone body weight.
+
+        Returns
+        -------
+        float
+            Hover thrust per rotor in N.
+        """
         return hover_thrust_per_rotor(self._mass, self._g)
 
 
@@ -455,15 +545,23 @@ class MotorDelayLocalWaypointController:
         time_constant_up: float = MOTOR_TIME_CONSTANT_UP_S,
         time_constant_down: float = MOTOR_TIME_CONSTANT_DOWN_S,
     ) -> None:
-        """Wrap `controller` with a rotor-speed filter stepped at `sim_dt`.
+        """Wrap a waypoint controller with asymmetric spin-up and spin-down dynamics.
 
-        Args:
-            controller: inner controller producing commanded per-rotor
-                thrust (N), e.g. a `LocalWaypointController`.
-            sim_dt: seconds between `compute_control` calls (the dynamics
-                backend's sim timestep, not the coarser policy timestep).
-            time_constant_up: spin-up time constant (s).
-            time_constant_down: spin-down time constant (s).
+        Parameters
+        ----------
+        controller : LocalWaypointController
+            Inner controller producing rotor thrust commands.
+        sim_dt : float
+            Time between control calls in s.
+        time_constant_up : float
+            Spin-up time constant in s.
+        time_constant_down : float
+            Spin-down time constant in s.
+
+        Returns
+        -------
+        None
+            Initializes the motor filter.
         """
         self._controller = controller
         self._sim_dt = float(sim_dt)
@@ -480,12 +578,17 @@ class MotorDelayLocalWaypointController:
         self._filtered_omega: Optional[np.ndarray] = None
 
     def reset(self, env_mask: Optional[np.ndarray] = None) -> None:
-        """Reset selected rotor-speed rows to the airborne hover state.
+        """Reset selected rotor speeds to the hover speed if filter state exists.
 
-        Args:
-            env_mask: boolean ``(N,)`` array selecting which envs to reset;
-                None resets every env (the single-env case or a full batch
-                reset).
+        Parameters
+        ----------
+        env_mask : numpy.ndarray, bool, shape (N,), or None
+            Selects rows to reset. None resets every row.
+
+        Returns
+        -------
+        None
+            Updates filter state in place.
         """
         if self._filtered_omega is None:
             return
@@ -507,15 +610,21 @@ class MotorDelayLocalWaypointController:
         actions: np.ndarray,
         yaw_d: float | np.ndarray = 0.0,
     ) -> np.ndarray:
-        """Return ``(N, 4)`` per-rotor thrust after the motor-speed filter.
+        """Compute waypoint commands and advance the rotor-speed filter by one timestep.
 
-        Args:
-            states, actions, yaw_d: forwarded to the inner controller's
-                `compute_control` unchanged.
+        Parameters
+        ----------
+        states : BatchedDroneState
+            Current state for N drones.
+        actions : numpy.ndarray, shape (N, 3)
+            World-frame horizontal offsets and absolute altitude in m.
+        yaw_d : float or numpy.ndarray, shape (N,)
+            Common or per-drone yaw targets in rad.
 
-        Returns:
-            ``(N, 4)`` per-rotor thrust in N: the inner controller's
-            commanded thrust, delayed by one filtered rotor-speed step.
+        Returns
+        -------
+        numpy.ndarray, shape (N, 4)
+            Filtered rotor thrusts in N.
         """
         commanded_thrust = self._controller.compute_control(
             states, actions, yaw_d=yaw_d

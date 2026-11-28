@@ -24,15 +24,22 @@ PYTHONPATH=src python scripts/run_ideal_rate.py
 The MuJoCo viewer opens by default and runs for 60 simulated seconds.
 `--duration 5` to change the run length.
 
+Use `--backforth` to fly above the floor along the pendulum's swing plane.
+Each round trip takes 3.6 seconds.
+
+```bash
+PYTHONPATH=src python scripts/run_ideal_rate.py --backforth
+```
+
 2. Define state and action variables:
 
-State Variables: pos [roll, pitch, yaw, theta1, theta2], vel [vx, vy, vz, p, q, r, omega1, omega2], accelerations [ax, ay, az]
+State Variables: pos [roll, pitch, yaw, theta1, theta2], vel [vx, vy, vz, p, q, r, omega1, omega2]
 Note: theta and omegas refer to the double pendulum joint angles and angular velocities
 Note: p,q, and r are the angular velocities of roll, pitch, and yaw
 
-To start, let the policy know the pendulum angles and velocities; leave out the accelerations. Lets call this "Simple Model".
-Later on, try removing this information and replacing it with a k-length history instead of the other variables; include the accelerations. Lets call this "Advanced Model".
-
+To start, let the policy know the pendulum angles and velocities. Lets call this "Simple Model".
+Later on, try removing the pendulum angles/velocities and replacing it with a k-length history instead of the other variables. Lets call this "Advanced Model".
+The advanced model shouldn't need accelerations because with a k-length history, the difference in velocities is the acceleration.
 
 Action Variables: thrust (collective), p_des, q_des, r_des
 

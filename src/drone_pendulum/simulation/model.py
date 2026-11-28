@@ -9,13 +9,19 @@ class DronePendulumModel:
     """Loads and provides access to the drone-pendulum simulation model."""
 
     def __init__(self, model_path: str, *, drone_body_name: str = "drone") -> None:
-        """
-        Initialize the MuJoCo model and resolve component IDs.
+        """Load the MJCF and resolve the drone and pendulum joint indices.
 
         Parameters
         ----------
         model_path : str
-            Path to the MJCF model file.
+            MJCF scene path.
+        drone_body_name : str
+            Name of the drone body, which must have a free joint.
+
+        Returns
+        -------
+        None
+            Initializes the model and data.
         """
         self.model = mujoco.MjModel.from_xml_path(model_path)
         self.data = mujoco.MjData(self.model)
@@ -48,25 +54,36 @@ class DronePendulumModel:
         mujoco.mj_forward(self.model, self.data)
 
     def get_drone_position(self) -> np.ndarray:
-        """Return the drone's world-frame position."""
-        return self.data.xpos[self.drone_id].copy()
-
-    def get_drone_orientation(self) -> np.ndarray:
-        """Return the drone's world-frame orientation as a quaternion."""
-        return self.data.xquat[self.drone_id].copy()
-
-    def get_drone_angular_velocity(self, frame: str = "body") -> np.ndarray:
-        """
-        Return the drone's angular velocity in the requested frame.
-
-        Parameters
-        ----------
-        frame : str, default="body"
-            Coordinate frame: "body" or "world".
+        """Read the drone's world-frame position.
 
         Returns
         -------
-        np.ndarray, shape (3,)
+        numpy.ndarray, shape (3,)
+            Copy of position in m.
+        """
+        return self.data.xpos[self.drone_id].copy()
+
+    def get_drone_orientation(self) -> np.ndarray:
+        """Read the drone's orientation in the world frame.
+
+        Returns
+        -------
+        numpy.ndarray, shape (4,)
+            Copy of the quaternion in (w, x, y, z) order.
+        """
+        return self.data.xquat[self.drone_id].copy()
+
+    def get_drone_angular_velocity(self, frame: str = "body") -> np.ndarray:
+        """Read the drone's angular velocity in the requested frame.
+
+        Parameters
+        ----------
+        frame : str
+            Either "body" or "world".
+
+        Returns
+        -------
+        numpy.ndarray, shape (3,)
             Angular velocity in rad/s.
         """
         angular_velocity_body = self.data.qvel[
@@ -83,20 +100,38 @@ class DronePendulumModel:
         raise ValueError(f"Unsupported coordinate frame: {frame}")
 
     def get_drone_linear_velocity(self) -> np.ndarray:
-        """Return the drone's linear velocity in the global frame."""
+        """Read the drone's world-frame linear velocity.
+
+        Returns
+        -------
+        numpy.ndarray, shape (3,)
+            Copy of velocity in m/s.
+        """
         return self.data.qvel[
             self.drone_dof_adr:self.drone_dof_adr + 3
         ].copy()
 
     def get_joint_positions(self) -> np.ndarray:
-        """Return the two pendulum joint angles in radians."""
+        """Read the two pendulum joint angles.
+
+        Returns
+        -------
+        numpy.ndarray, shape (2,)
+            Angles in rad in joint order.
+        """
         return np.array([
             self.data.qpos[self.joint1_qpos_adr],
             self.data.qpos[self.joint2_qpos_adr],
         ])
 
     def get_joint_velocities(self) -> np.ndarray:
-        """Return the two pendulum joint angular velocities in rad/s."""
+        """Read the two pendulum joint rates.
+
+        Returns
+        -------
+        numpy.ndarray, shape (2,)
+            Rates in rad/s in joint order.
+        """
         return np.array([
             self.data.qvel[self.joint1_dof_adr],
             self.data.qvel[self.joint2_dof_adr],
@@ -107,7 +142,20 @@ class DronePendulumModel:
         joint_positions: np.ndarray,
         joint_velocities: np.ndarray,
     ) -> None:
-        """Set both pendulum joints' positions and velocities."""
+        """Set both pendulum joints and refresh derived MuJoCo state.
+
+        Parameters
+        ----------
+        joint_positions : numpy.ndarray, shape (2,)
+            Joint angles in rad.
+        joint_velocities : numpy.ndarray, shape (2,)
+            Joint rates in rad/s.
+
+        Returns
+        -------
+        None
+            Updates simulation data in place.
+        """
 
         if np.shape(joint_positions) != (2,):
             raise ValueError("joint_positions must have shape (2,)")

@@ -9,7 +9,6 @@ from drone_pendulum.envs.starling_pendulum_env import StarlingPendulumEnv
 
 ENV_ID = "DronePendulum-v0"
 STARLING_ENV_ID = "StarlingPendulum-v0"
-PLANAR_ENV_ID = "PlanarDronePendulum-v0"
 MODEL_PATH = (
     Path(__file__).resolve().parents[1]
     / "simulation"
@@ -27,7 +26,22 @@ def make_drone_pendulum_env(
     episode_limit: int = 1000,
     **env_kwargs,
 ) -> DronePendulumEnv:
-    """Create the registered environment with project defaults."""
+    """Construct a 3D drone-pendulum environment with the project defaults.
+
+    Parameters
+    ----------
+    model_path : str or pathlib.Path or None
+        MJCF scene override.
+    episode_limit : int
+        Maximum number of environment steps.
+    **env_kwargs : dict[str, object]
+        Additional DronePendulumEnv constructor options.
+
+    Returns
+    -------
+    DronePendulumEnv
+        Configured environment.
+    """
     return DronePendulumEnv(
         model_path=str(MODEL_PATH if model_path is None else model_path),
         episode_limit=episode_limit,
@@ -36,7 +50,13 @@ def make_drone_pendulum_env(
 
 
 def register_envs() -> None:
-    """Register project environments exactly once."""
+    """Register each project environment with Gymnasium if its ID is absent.
+
+    Returns
+    -------
+    None
+        Updates the Gymnasium registry.
+    """
     if ENV_ID not in registry:
         register(
             id=ENV_ID,
@@ -47,14 +67,25 @@ def register_envs() -> None:
             id=STARLING_ENV_ID,
             entry_point="drone_pendulum.envs.registration:make_starling_pendulum_env",
         )
-    if PLANAR_ENV_ID not in registry:
-        register(
-            id=PLANAR_ENV_ID,
-            entry_point="drone_pendulum.envs.planar_drone_pendulum_env:PlanarDronePendulumEnv",
-        )
 
 
 def make_starling_pendulum_env(model_path=None, episode_limit=300, **env_kwargs):
+    """Construct the 3D Starling environment with the project defaults.
+
+    Parameters
+    ----------
+    model_path : str or pathlib.Path or None
+        MJCF scene override.
+    episode_limit : int
+        Maximum number of environment steps.
+    **env_kwargs : dict[str, object]
+        Additional StarlingPendulumEnv constructor options.
+
+    Returns
+    -------
+    StarlingPendulumEnv
+        Configured environment.
+    """
     return StarlingPendulumEnv(
         model_path=str(STARLING_MODEL_PATH if model_path is None else model_path),
         episode_limit=episode_limit,

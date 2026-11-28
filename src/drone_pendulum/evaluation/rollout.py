@@ -17,16 +17,41 @@ class Trajectory:
 
     @property
     def episode_return(self) -> float:
+        """Sum all rewards recorded in the episode.
+
+        Returns
+        -------
+        float
+            Undiscounted episode return.
+        """
         return float(np.sum(self.rewards))
 
 
 def rollout(env, controller: Controller, seed: int | None = None, reset_options=None,
             disturbance=None) -> Trajectory:
-    """
-    Run one episode.
+    """Run one controller episode and record reset and step results. Apply the optional
+    disturbance once when the simulation reaches its scheduled time.
 
-    disturbance : optional (time_s, body, force_yz, duration_s). Applied once when the
-        sim clock passes time_s. Handy for repeatable push-recovery tests.
+    Parameters
+    ----------
+    env : gymnasium.Env
+        Environment with time and state in its info dictionary and a disturbance-capable
+        simulator if a push is requested.
+    controller : Controller
+        Controller to reset and step.
+    seed : int or None
+        Optional environment seed.
+    reset_options : dict or None
+        Options forwarded to env.reset.
+    disturbance : tuple or None
+        Optional (float time in s, str or int body identifier, array-like force with
+        shape (2,), float duration in s).
+
+    Returns
+    -------
+    Trajectory
+        Times (T + 1,), states (T + 1, S), actions (T, A), rewards (T,), and termination
+        flag for T steps.
     """
     obs, info = env.reset(seed=seed, options=reset_options)
     controller.reset()

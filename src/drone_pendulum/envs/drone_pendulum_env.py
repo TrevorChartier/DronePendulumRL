@@ -17,6 +17,30 @@ class DronePendulumEnv(gym.Env):
         max_linear_velocity: float = 10.0,
         max_angular_velocity: float = 20.0,
     ):
+        """Load the 3D simulator and configure its spaces and episode limits.
+
+        Parameters
+        ----------
+        model_path : str
+            Path to the MJCF scene.
+        episode_limit : int
+            Maximum number of environment steps.
+        render_mode : str or None
+            RGB array mode or disabled.
+        max_position_error : float
+            Maximum distance from the initial position in m.
+        max_tilt_angle : float
+            Maximum orientation angle from identity in rad.
+        max_linear_velocity : float
+            Maximum linear speed in m/s.
+        max_angular_velocity : float
+            Maximum angular speed in rad/s.
+
+        Returns
+        -------
+        None
+            Initializes the environment.
+        """
         self.simulator = DronePendulumSimulator(model_path)
         if render_mode not in (None, "rgb_array"):
             raise ValueError("render_mode must be None or 'rgb_array'")
@@ -46,14 +70,19 @@ class DronePendulumEnv(gym.Env):
         self.action_space = gym.spaces.Box(low=-1, high=1, shape=(4,), dtype=np.float32)
 
     def reset(self, seed=None, options=None):
-        """Start a new episode.
+        """Start an episode with randomized pendulum angles and rates.
 
-        Args:
-            seed: Random seed for reproducible episodes
-            options: Additional configuration (unused)
+        Parameters
+        ----------
+        seed : int or None
+            Optional Gymnasium random seed.
+        options : dict or None
+            Unused reset options.
 
-        Returns:
-            tuple: (observation, info) for the initial state
+        Returns
+        -------
+        tuple[dict[str, numpy.ndarray], dict]
+            Initial observation in the declared space and diagnostic info.
         """
         super().reset(seed=seed)
 
@@ -87,13 +116,18 @@ class DronePendulumEnv(gym.Env):
         return self._get_obs(), info
     
     def step(self, action):
-        """Execute one timestep within the environment.
+        """Apply one normalized command for ten physics steps and score the resulting
+        state.
 
-        Args:
-            action: The action to take (normalized Collective Thrust and Body Rate)
+        Parameters
+        ----------
+        action : numpy.ndarray, shape (4,)
+            Normalized collective thrust and three body-rate commands.
 
-        Returns:
-            tuple: (observation, reward, terminated, truncated, info)
+        Returns
+        -------
+        tuple[dict[str, numpy.ndarray], float, bool, bool, dict]
+            Observation, reward, termination flag, truncation flag, and diagnostics.
         """
 
         self.simulator.step(action, n_substeps=10)
@@ -111,10 +145,13 @@ class DronePendulumEnv(gym.Env):
         return observation, reward, terminated, truncated, info
     
     def _get_obs(self):
-        """Convert internal state to observation format.
+        """Encode the physical state in the environment observation space.
 
-        Returns:
-            dict: Observation with agent and target positions
+        Returns
+        -------
+        dict[str, numpy.ndarray]
+            Float32 position delta (3,), quaternion (4,), linear and angular velocities
+            (3,) each, joint sine/cosine pairs (4,), and joint rates (2,).
         """
         
         state = self.simulator.get_state()
@@ -144,23 +181,55 @@ class DronePendulumEnv(gym.Env):
         }
 
     def render(self):
-        """Render the current state as an RGB frame when enabled."""
+        """Render the current state when RGB output is enabled.
+
+        Returns
+        -------
+        numpy.ndarray or None
+            RGB frame of shape (480, 640, 3) and dtype uint8 by default, or None if
+            disabled.
+        """
         if self.render_mode != "rgb_array":
             return None
         return self.simulator.render()
 
     def close(self):
-        """Release simulator resources."""
+        """Release simulator rendering resources.
+
+        Returns
+        -------
+        None
+            Closes resources in place.
+        """
         self.simulator.close()
         
     def _get_info(self):
-        """Return episode diagnostics useful during training and evaluation."""
+        """Collect the episode termination diagnostic.
+
+        Returns
+        -------
+        dict[str, str or None]
+            Recorded termination reason, or None if no limit was exceeded.
+        """
         return {
             "termination_reason": self.termination_reason,
         }
         
     def _is_unsafe_state(self, obs):
-        """Terminate episodes when the state leaves a safe operating envelope."""
+        """Check the observation against safety limits and record the first reason for
+        termination.
+
+        Parameters
+        ----------
+        obs : dict[str, numpy.ndarray]
+            Current observation from _get_obs, including position, orientation, and
+            velocities.
+
+        Returns
+        -------
+        bool
+            True if a safety limit was exceeded.
+        """
         position_error = float(np.linalg.norm(obs["drone_position_delta"]))
         if position_error > self.max_position_error:
             self.termination_reason = "position_limit"
@@ -185,7 +254,19 @@ class DronePendulumEnv(gym.Env):
         return False
     
     def _calc_reward(self, obs):
-        """TODO: Probably will need to tune this and give it much more thought"""
+        """Score position, attitude, velocity, pendulum motion, and action effort using the
+        current reward weights.
+
+        Parameters
+        ----------
+        obs : dict[str, numpy.ndarray]
+            Current observation from _get_obs.
+
+        Returns
+        -------
+        float
+            Negative weighted sum of costs.
+        """
         w_position = 1.0
         w_orientation = 1.0
         w_linear_velocity = 0.1

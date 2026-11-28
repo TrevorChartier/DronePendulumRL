@@ -13,7 +13,20 @@ from drone_pendulum.starling_simulation.state import DroneState, PendulumWorldSt
 
 
 def _zero_out_drone_fluid(model, drone_body_id):
-    """Match drone_soccer's zero-fluid setup for the drone body."""
+    """Set the drone's geometry fluid parameters to match the inherited drone backend.
+
+    Parameters
+    ----------
+    model : mujoco.MjModel
+        Model whose geometry parameters are changed.
+    drone_body_id : int
+        Index of the drone body.
+
+    Returns
+    -------
+    None
+        Updates the model in place.
+    """
     drone_geoms = np.flatnonzero(model.geom_bodyid == drone_body_id)
     model.geom_fluid[drone_geoms, :] = 0.0
     model.geom_fluid[drone_geoms, 0] = 1.0
@@ -22,19 +35,63 @@ def _zero_out_drone_fluid(model, drone_body_id):
 class Dynamics(ABC):
     @property
     @abstractmethod
-    def sim_dt(self): ...
+    def sim_dt(self):
+        """Expose the backend's physics timestep.
+
+        Returns
+        -------
+        float
+            Seconds per physics step.
+        """
+        ...
 
     @abstractmethod
-    def reset(self): ...
+    def reset(self):
+        """Reset the dynamics backend to its initial state.
+
+        Returns
+        -------
+        PendulumWorldState
+            Initial drone and pendulum state.
+        """
+        ...
 
     @abstractmethod
-    def step(self, state, motor_thrusts): ...
+    def step(self, state, motor_thrusts):
+        """Advance the dynamics backend by one physics step.
+
+        Parameters
+        ----------
+        state : PendulumWorldState
+            State to advance.
+        motor_thrusts : array-like, shape (4,)
+            Commanded rotor thrusts in N.
+
+        Returns
+        -------
+        PendulumWorldState
+            State after the step.
+        """
+        ...
 
 
 class StarlingPendulumDynamics(Dynamics):
     """Native MuJoCo dynamics with soccer's drone behavior plus pendulum state."""
 
     def __init__(self, scene_path: str | Path):
+        """Load the scene, cache the drone and joint indices, and configure the render
+        camera.
+
+        Parameters
+        ----------
+        scene_path : str or pathlib.Path
+            MJCF scene path.
+
+        Returns
+        -------
+        None
+            Initializes the dynamics backend.
+        """
         self.model = mujoco.MjModel.from_xml_path(str(scene_path))
         self.drone_body_id = int(self.model.body("starling2max").id)
         drone_joint_id = int(self.model.body("starling2max").jntadr[0])
@@ -57,10 +114,24 @@ class StarlingPendulumDynamics(Dynamics):
 
     @property
     def sim_dt(self):
+        """Read the timestep configured in MuJoCo.
+
+        Returns
+        -------
+        float
+            Seconds per physics step.
+        """
         return float(self.model.opt.timestep)
 
     def reset(self):
-        """Reset using the soccer backend's keyframe plus its hover pose."""
+        """Reset from the hover keyframe, place the drone level at 1 m, and clear motion
+        and controls.
+
+        Returns
+        -------
+        PendulumWorldState
+            Initial drone and pendulum state.
+        """
         mujoco.mj_resetDataKeyframe(self.model, self.data, self._hover_key_id)
         self.data.qpos[self.drone_qpos_adr:self.drone_qpos_adr + 3] = [0.0, 0.0, 1.0]
         self.data.qpos[self.drone_qpos_adr + 3:self.drone_qpos_adr + 7] = [1.0, 0.0, 0.0, 0.0]
@@ -73,6 +144,18 @@ class StarlingPendulumDynamics(Dynamics):
         return self._last_state
 
     def set_state(self, state):
+        """Write a drone and pendulum state into MuJoCo and refresh derived quantities.
+
+        Parameters
+        ----------
+        state : PendulumWorldState
+            Drone pose and velocities, two joint angles and rates, and simulation time.
+
+        Returns
+        -------
+        None
+            Updates the simulator in place.
+        """
         drone_qpos = self.drone_qpos_adr
         self.data.qpos[drone_qpos:drone_qpos + 3] = state.drone.position
         quat = np.zeros(4)
@@ -94,6 +177,20 @@ class StarlingPendulumDynamics(Dynamics):
         self._last_state = state
 
     def step(self, state, motor_thrusts):
+        """Apply the rotor model and advance MuJoCo by one physics step.
+
+        Parameters
+        ----------
+        state : PendulumWorldState
+            State to advance.
+        motor_thrusts : array-like, shape (4,)
+            Commanded rotor thrusts in N.
+
+        Returns
+        -------
+        PendulumWorldState
+            Updated drone and pendulum state.
+        """
         if state is not self._last_state:
             self.set_state(state)
         thrusts = np.asarray(motor_thrusts, dtype=float)
@@ -105,6 +202,20 @@ class StarlingPendulumDynamics(Dynamics):
         return self._last_state
 
     def render(self, width=640, height=480):
+        """Render the current state with a camera tracking the drone position.
+
+        Parameters
+        ----------
+        width : int
+            Frame width in pixels when creating the renderer.
+        height : int
+            Frame height in pixels when creating the renderer.
+
+        Returns
+        -------
+        numpy.ndarray, uint8, shape (H, W, 3)
+            RGB frame at the cached renderer's dimensions.
+        """
         if self._renderer is None:
             self._renderer = mujoco.Renderer(self.model, height=height, width=width)
         drone_position = self.data.xpos[self.drone_body_id]
@@ -113,11 +224,26 @@ class StarlingPendulumDynamics(Dynamics):
         return self._renderer.render().copy()
 
     def close(self):
+        """Release the cached renderer if one exists.
+
+        Returns
+        -------
+        None
+            Closes resources in place.
+        """
         if self._renderer is not None:
             self._renderer.close()
             self._renderer = None
 
     def _extract_state(self):
+        """Copy the drone and pendulum state from MuJoCo.
+
+        Returns
+        -------
+        PendulumWorldState
+            Drone position and velocities (3,) each, rotation (3, 3), joint angles and
+            rates (2,) each, and elapsed time in s.
+        """
         rotation_flat = np.zeros(9)
         mujoco.mju_quat2Mat(rotation_flat, self.data.xquat[self.drone_body_id])
         drone_qvel = self.drone_qvel_adr

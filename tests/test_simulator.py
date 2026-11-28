@@ -19,7 +19,14 @@ MODEL_PATH = (
 
 
 def test_simulator_initialization():
-    """Check that the simulator and its model initialize correctly."""
+    """Check that the model loads, the drone has mass, and the hinges have the expected
+    axes.
+
+    Returns
+    -------
+    None
+        Raises an assertion on failure.
+    """
     simulator = DronePendulumSimulator(str(MODEL_PATH))
 
     assert simulator.model is not None
@@ -31,7 +38,14 @@ def test_simulator_initialization():
 
 
 def test_state_retrieval():
-    """Check that the simulator returns all expected state quantities."""
+    """Check that physical state entries have the expected keys and shapes and contain
+    finite values.
+
+    Returns
+    -------
+    None
+        Raises an assertion on failure.
+    """
     simulator = DronePendulumSimulator(str(MODEL_PATH))
 
     state = simulator.get_state()
@@ -53,7 +67,13 @@ def test_state_retrieval():
 
 
 def test_simulation_step():
-    """Check that physics advances when an action is applied."""
+    """Check that applying an action advances the expected number of physics steps.
+
+    Returns
+    -------
+    None
+        Raises an assertion on failure.
+    """
     simulator = DronePendulumSimulator(str(MODEL_PATH))
 
     initial_time = simulator.data.time
@@ -76,7 +96,13 @@ def test_simulation_step():
 
 
 def test_simulation_reset():
-    """Check that reset returns the simulation to its initial state."""
+    """Check that reset clears simulation time and velocity and leaves finite state.
+
+    Returns
+    -------
+    None
+        Raises an assertion on failure.
+    """
     simulator = DronePendulumSimulator(str(MODEL_PATH))
 
     simulator.step(np.zeros(4), n_substeps=10)
@@ -92,7 +118,13 @@ def test_simulation_reset():
 
 
 def test_state_is_independent_of_simulator():
-    """Check that modifying returned state does not modify MuJoCo state."""
+    """Check that editing a returned state array leaves the simulator state intact.
+
+    Returns
+    -------
+    None
+        Raises an assertion on failure.
+    """
     simulator = DronePendulumSimulator(str(MODEL_PATH))
 
     state = simulator.get_state()

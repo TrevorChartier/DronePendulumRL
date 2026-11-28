@@ -9,17 +9,21 @@ class Actuation:
 
     def __init__(self, drone_model: DronePendulumModel, max_body_rate: float = 5.0,
                  rate_gain: float = 0.1) -> None:
-        """
-        Initialize the drone actuation controller.
+        """Configure the proportional body-rate controller and compute maximum thrust.
 
         Parameters
         ----------
         drone_model : DronePendulumModel
-            Loaded MuJoCo drone-pendulum model.
-        max_body_rate : float, default=5.0
-            Maximum commanded body angular velocity in rad/s.
-        rate_gain : float, default=0.1
-            Proportional body-rate controller gain.
+            Loaded simulation model.
+        max_body_rate : float
+            Maximum commanded body rate in rad/s.
+        rate_gain : float
+            Proportional body-rate gain.
+
+        Returns
+        -------
+        None
+            Initializes the actuation controller.
         """
         self.drone_model = drone_model
         self.max_body_rate = max_body_rate
@@ -31,14 +35,18 @@ class Actuation:
         self.max_thrust = 2.0 * self.total_mass * 9.81
 
     def apply_action(self, action: np.ndarray) -> None:
-        """
-        Take normalized control actions and apply them to the drone model.
+        """Clamp the normalized command and apply the resulting world-frame force and
+        torque.
 
         Parameters
         ----------
-        action : np.ndarray, shape (4,)
-            Normalized actions in [-1, 1]:
-            [collective_thrust, roll_rate, pitch_rate, yaw_rate].
+        action : numpy.ndarray, shape (4,)
+            Collective thrust and roll, pitch, and yaw rate commands in [-1, 1].
+
+        Returns
+        -------
+        None
+            Updates the drone's applied wrench in MuJoCo.
         """
         if np.shape(action) != (4,):
             raise ValueError(f"Expected action shape (4,), got {np.shape(action)}")

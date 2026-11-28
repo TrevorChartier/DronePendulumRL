@@ -12,6 +12,18 @@ import torch
 
 
 def _config_to_dict(config: Any) -> dict[str, Any]:
+    """Convert a configuration object to a dictionary suitable for serialization.
+
+    Parameters
+    ----------
+    config : dict, dataclass instance, or object with as_dict()
+        Configuration to convert.
+
+    Returns
+    -------
+    dict[str, Any]
+        Configuration keys and values.
+    """
     if hasattr(config, "as_dict") and callable(config.as_dict):
         return config.as_dict()
     if is_dataclass(config) and not isinstance(config, type):
@@ -22,7 +34,13 @@ def _config_to_dict(config: Any) -> dict[str, Any]:
 
 
 def git_commit() -> str | None:
-    """Return the current Git commit when available."""
+    """Read the current Git revision from the working directory.
+
+    Returns
+    -------
+    str or None
+        Commit hash or None when Git cannot resolve HEAD.
+    """
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
@@ -34,7 +52,20 @@ def git_commit() -> str | None:
 
 
 def prepare_run_dir(run_dir: Path, config: Any) -> None:
-    """Create a new run directory and write its initial configuration."""
+    """Create the run and artifact directories and write initial metadata.
+
+    Parameters
+    ----------
+    run_dir : pathlib.Path
+        New run directory.
+    config : dict, dataclass instance, or object with as_dict()
+        Run configuration to serialize.
+
+    Returns
+    -------
+    None
+        Creates directories and writes config.json and run_card.json.
+    """
     run_dir.mkdir(parents=True, exist_ok=False)
     for name in ("checkpoints", "tensorboard"):
         (run_dir / name).mkdir()
@@ -50,7 +81,24 @@ def write_run_card(
     status: str,
     artifacts: dict[str, str] | None = None,
 ) -> None:
-    """Write human-readable metadata describing an experiment run."""
+    """Write human-readable metadata describing an experiment run.
+
+    Parameters
+    ----------
+    run_dir : pathlib.Path
+        Existing run directory.
+    config : dict, dataclass instance, or object with as_dict()
+        Run configuration to serialize.
+    status : str
+        Current run status.
+    artifacts : dict[str, str] or None
+        Artifact paths keyed by name, falling back to defaults if empty.
+
+    Returns
+    -------
+    None
+        Writes run_card.json.
+    """
     card = {
         "status": status,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),

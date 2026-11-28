@@ -1,8 +1,7 @@
 """Common interface for every controller (classical baselines and RL policies).
 
-Controllers receive the env observation AND the info dict, so classical controllers can
-use the true state (info["state"], the 10-vector) while RL policies use only `obs`.
-This keeps evaluation code identical for LQR, PD and RL:
+Controllers receive both the environment observation and the info dict,
+so they can use any additional state the environment exposes:
 
     obs, info = env.reset()
     controller.reset()
@@ -18,30 +17,62 @@ import numpy as np
 
 class Controller(ABC):
     def reset(self) -> None:
-        """Clear any internal state (integrators, history buffers, RNN state...)."""
+        """Clear any internal controller state before a new episode.
+
+        Returns
+        -------
+        None
+            Implementations may update controller state in place.
+        """
 
     @abstractmethod
     def act(self, obs: np.ndarray, info: dict) -> np.ndarray:
-        """Return a normalized action in [-1, 1]^action_dim."""
+        """Compute a normalized control action from the current observation and
+        diagnostics.
 
+        Parameters
+        ----------
+        obs : numpy.ndarray or dict
+            Current environment observation in its declared observation space.
+        info : dict
+            Extra state and diagnostics supplied by the environment.
 
-class ZeroController(Controller):
-    """Always outputs zero, which is open-loop hover thrust and zero roll rate.
-
-    Useful as a sanity check: with no disturbance and links hanging straight down the
-    drone should stay put; otherwise you get to watch the passive dynamics.
-    """
-
-    def __init__(self, action_dim: int = 2):
-        self.action_dim = action_dim
-
-    def act(self, obs, info):
-        return np.zeros(self.action_dim, dtype=np.float32)
+        Returns
+        -------
+        numpy.ndarray, shape (A,)
+            Normalized action in [-1, 1], where A is the action dimension.
+        """
 
 
 class RandomController(Controller):
     def __init__(self, action_space):
+        """Store the action space used to sample commands.
+
+        Parameters
+        ----------
+        action_space : gymnasium.Space
+            Environment action space.
+
+        Returns
+        -------
+        None
+            Initializes the controller.
+        """
         self.action_space = action_space
 
     def act(self, obs, info):
+        """Draw a random command from the stored action space.
+
+        Parameters
+        ----------
+        obs : numpy.ndarray or dict
+            Current observation, unused.
+        info : dict
+            Environment diagnostics, unused.
+
+        Returns
+        -------
+        Sample from action_space
+            Type and shape follow the stored space.
+        """
         return self.action_space.sample()

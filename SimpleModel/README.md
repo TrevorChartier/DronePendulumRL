@@ -1,6 +1,10 @@
 # Simple Starling dynamics model
 
-Train an MLP to predict the next drone and pendulum state over one 0.1 s control interval. The Starling flies in 3D and both pendulum hinges rotate about body X, so the links swing in the drone's Y–Z plane. The links are 100 mm and 75 mm long with endpoint masses of 79 g and 49 g and rod masses of 38 g and 19 g.
+Train an MLP to predict the next drone and pendulum state over one 0.1 s control interval. The Starling flies in 3D and both pendulum hinges rotate about body Y, so the links swing in the drone's X–Z plane. The MuJoCo training scene uses the geometry and inertias from `urdf/drone_pendulum_description`. The drone weighs 600 g, and the 100 mm upper and 75 mm lower link assemblies weigh 164.6 g and 67 g, respectively. Regenerate the dataset when these simulation assets change before retraining.
+
+The input is the state s and the output is the predicted next state s'.
+
+The state is defined as: postions and velocities [roll, pitch, cos(yaw), sin(yaw), vx, vy, vz, theta1, theta2, omega1, omega2] and control values [T, p_des, q_des, r_des]
 
 ## Run from the repository root
 
@@ -40,3 +44,15 @@ model = DynamicsMLP(len(checkpoint["state_names"]), len(checkpoint["action_names
 model.load_state_dict(checkpoint["state_dict"])
 model.eval()
 ```
+
+## Hyperparameter comparisons
+
+Run the study with a Python environment that has PyTorch, NumPy, and Matplotlib.
+
+```bash
+~/miniconda3/envs/rob831/bin/python SimpleModel/compare_hyperparameters.py
+```
+
+The study varies one setting at a time around the three-layer, 256-unit tanh model. Each configuration uses the same dataset, seed, epoch budget, and cosine learning-rate schedule. The batch-size comparison uses equal epochs, so smaller batches make more optimizer updates.
+
+The plots and per-epoch metrics are saved under `SimpleModel/runs/hyperparameters/`. Training MSE is the sample-weighted mean of the mini-batch losses during each epoch. Validation curves show normalized RMSE at 0.1 s and 1 s.

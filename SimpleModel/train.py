@@ -38,6 +38,22 @@ class DynamicsMLP(nn.Module):
     """Predict normalized state changes and decode them to physical units."""
 
     def __init__(self, state_size, action_size, trial):
+        """Build the feedforward dynamics network and register its normalization buffers.
+
+        Parameters
+        ----------
+        state_size : int
+            Number S of state components.
+        action_size : int
+            Number A of action components.
+        trial : Trial
+            Architecture and training configuration.
+
+        Returns
+        -------
+        None
+            Initializes the module.
+        """
         super().__init__()
         activation = {"silu": nn.SiLU, "tanh": nn.Tanh, "gelu": nn.GELU, "relu": nn.ReLU}
         layers = []
@@ -53,10 +69,39 @@ class DynamicsMLP(nn.Module):
         self.register_buffer("delta_std", torch.ones(state_size))
 
     def forward(self, states, actions):
+        """Normalize the model inputs and predict normalized state changes.
+
+        Parameters
+        ----------
+        states : torch.Tensor, shape (..., S)
+            Current states in physical units.
+        actions : torch.Tensor, shape (..., A)
+            Commands with matching leading dimensions.
+
+        Returns
+        -------
+        torch.Tensor, shape (..., S)
+            Normalized state changes.
+        """
         inputs = torch.cat((states, actions), dim=-1)
         return self.network((inputs - self.input_mean) / self.input_std)
 
     def predict(self, states, actions):
+        """Decode the predicted changes, add them to the current state, and renormalize the
+        yaw pair.
+
+        Parameters
+        ----------
+        states : torch.Tensor, shape (..., S)
+            Current states in physical units.
+        actions : torch.Tensor, shape (..., A)
+            Commands with matching leading dimensions.
+
+        Returns
+        -------
+        torch.Tensor, shape (..., S)
+            Predicted next states in physical units.
+        """
         predicted = states + self.delta_mean + self.delta_std * self(states, actions)
         yaw = nn.functional.normalize(predicted[..., 2:4], dim=-1)
         return torch.cat((predicted[..., :2], yaw, predicted[..., 4:]), dim=-1)
@@ -64,12 +109,28 @@ class DynamicsMLP(nn.Module):
 
 @torch.no_grad()
 def evaluate(model, transitions, trajectories):
+    """Evaluate one-step predictions and open-loop rollouts against reference states.
+
+    Parameters
+    ----------
+    model : DynamicsMLP
+        Trained predictor.
+    transitions : tuple[torch.Tensor, torch.Tensor]
+        States (N, 2, S) and actions (N, 1, A) for one-step evaluation.
+    trajectories : tuple[torch.Tensor, torch.Tensor]
+        States (M, L + 1, S) and actions (M, L, A) for L-step evaluation.
+
+    Returns
+    -------
+    dict[str, float or list[float]]
+        Scalar one-step and persistence errors, S per-component errors for one and final
+        steps, and L rollout errors.
+    """
     states, actions = transitions
     target = states[:, 1]
     next_state = model.predict(states[:, 0], actions[:, 0])
     error = next_state - target
-    normalized_mse = (error / model.delta_std).square().mean()
-    persistence_mse = ((states[:, 0] - target) / model.delta_std).square().mean()
+    persistence_error = states[:, 0] - target
 
     states, actions = trajectories
     prediction = states[:, 0]
@@ -77,19 +138,67 @@ def evaluate(model, transitions, trajectories):
     for step in range(actions.shape[1]):
         prediction = model.predict(prediction, actions[:, step])
         rollout_errors.append(prediction - states[:, step + 1])
-    rollout_error = torch.stack(rollout_errors, dim=1)
+    return prediction_metrics(model.delta_std, error, persistence_error, torch.stack(rollout_errors, dim=1))
+
+
+def prediction_metrics(delta_std, error, persistence_error, rollout_error):
+    """Summarize prediction errors using training state-change scales.
+
+    Parameters
+    ----------
+    delta_std : torch.Tensor, shape (S,)
+        Standard deviation of training changes for each state component.
+    error, persistence_error : torch.Tensor, shape (N, S)
+        One-step prediction and persistence errors for N transitions.
+    rollout_error : torch.Tensor, shape (M, L, S)
+        State errors for M rollouts over L steps.
+
+    Returns
+    -------
+    dict[str, float or list[float]]
+        Aggregate normalized RMSE and per-component errors in physical units.
+    """
     return {
-        "one_step_normalized_rmse": normalized_mse.sqrt().item(),
-        "persistence_normalized_rmse": persistence_mse.sqrt().item(),
+        "one_step_normalized_rmse": (error / delta_std).square().mean().sqrt().item(),
+        "persistence_normalized_rmse": (persistence_error / delta_std).square().mean().sqrt().item(),
         "one_step_rmse": error.square().mean(dim=0).sqrt().tolist(),
         "rollout_final_rmse": rollout_error[:, -1].square().mean(dim=0).sqrt().tolist(),
         "rollout_normalized_rmse_by_step": (
-            (rollout_error / model.delta_std).square().mean(dim=(0, 2)).sqrt().tolist()
+            (rollout_error / delta_std).square().mean(dim=(0, 2)).sqrt().tolist()
         ),
     }
 
 
-def train_trial(trial, data, epochs, patience, seed, device):
+def train_trial(trial, data, epochs, patience, seed, device, *, evaluate_trial=evaluate,
+                selection_score=None):
+    """Fit one model and restore the epoch with the lowest combined validation score.
+
+    Parameters
+    ----------
+    trial : Trial
+        Architecture and optimizer settings.
+    data : dict[str, tuple[torch.Tensor, torch.Tensor]]
+        Training and validation states (N, 2, S) and actions (N, 1, A), plus rollout
+        states (M, L + 1, S) and actions (M, L, A).
+    epochs : int
+        Maximum number of training epochs.
+    patience : int
+        Epochs without improvement before stopping.
+    seed : int
+        PyTorch seed.
+    device : str or torch.device
+        Device holding the training tensors.
+    evaluate_trial : Callable
+        Evaluator accepting the model, validation transitions, and rollout data.
+    selection_score : Callable[[dict], float] or None
+        Optional checkpoint score computed from validation metrics. The default
+        combines one-step RMSE with 0.1 times final rollout RMSE.
+
+    Returns
+    -------
+    tuple[DynamicsMLP, dict]
+        Selected model and report with settings, scores, timing, and per-epoch history.
+    """
     torch.manual_seed(seed)
     states, actions = data["train"]
     states = states[:, 0].contiguous()
@@ -115,20 +224,28 @@ def train_trial(trial, data, epochs, patience, seed, device):
     best_epoch = 0
     start = time.monotonic()
     for epoch in range(1, epochs + 1):
+        epoch_loss = torch.zeros((), device=device)
         for indices in torch.randperm(len(states), device=device).split(trial.batch_size):
             optimizer.zero_grad(set_to_none=True)
             predicted = model(states[indices], actions[indices])
             loss = nn.functional.mse_loss(predicted, targets[indices])
             loss.backward()
             optimizer.step()
+            epoch_loss += loss.detach() * len(indices)
         scheduler.step()
 
-        validation = evaluate(model, data["validation"], data["validation_rollout"])
+        validation = evaluate_trial(model, data["validation"], data["validation_rollout"])
         one_step = validation["one_step_normalized_rmse"]
         rollout = validation["rollout_normalized_rmse_by_step"][-1]
         # Validate on both the training objective and one-second open-loop accuracy.
-        score = one_step + 0.1 * rollout
-        history.append({"epoch": epoch, "score": score, "one_step": one_step, "rollout": rollout})
+        score = one_step + 0.1 * rollout if selection_score is None else selection_score(validation)
+        history.append({
+            "epoch": epoch,
+            "training_mse": epoch_loss.item() / len(states),
+            "score": score,
+            "one_step": one_step,
+            "rollout": rollout,
+        })
         if math.isfinite(score) and score < best_score:
             best_score = score
             best_epoch = epoch
@@ -146,12 +263,20 @@ def train_trial(trial, data, epochs, patience, seed, device):
         "best_epoch": best_epoch,
         "score": best_score,
         "seconds": time.monotonic() - start,
-        "validation": evaluate(model, data["validation"], data["validation_rollout"]),
+        "validation": evaluate_trial(model, data["validation"], data["validation_rollout"]),
         "history": history,
     }
 
 
 def main():
+    """Parse command-line settings, train the selected trials, and evaluate the winning
+    checkpoint.
+
+    Returns
+    -------
+    None
+        Writes weights and validation and test reports.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("SimpleModel/runs/data.npz"))
     parser.add_argument("--output", type=Path, default=Path("SimpleModel/runs/sweep"))

@@ -13,6 +13,16 @@ from drone_pendulum.simulation.ideal_rate_simulator import IdealRateSimulator
 
 
 CONTROL_DT = 0.1
+INITIAL_POSITION_M = (0.0, 0.0, 5.0)
+ROLL_PITCH_BOUNDS_DEG = (-30.0, 30.0)
+YAW_BOUNDS_RAD = (0.0, 2 * np.pi)
+LINEAR_VELOCITY_BOUNDS_M_S = (-1.0, 1.0)
+JOINT_ANGLE_LOWER_DEG = (-50.0, -120.0)
+JOINT_ANGLE_UPPER_DEG = (50.0, 120.0)
+JOINT_RATE_BOUNDS_DEG_S = (-60.0, 60.0)
+THRUST_HOVER_FACTOR_BOUNDS = (0.6, 1.4)
+BODY_RATE_BOUNDS_DEG_S = (-20.0, 20.0)
+
 STATE_NAMES = (
     "roll", "pitch", "cos_yaw", "sin_yaw", "vx", "vy", "vz",
     "theta1", "theta2", "omega1", "omega2",
@@ -20,14 +30,28 @@ STATE_NAMES = (
 
 
 def reset_pose(sim, rng):
+    """Reset the simulator to a sampled flight pose and recompute its derived state.
+
+    Parameters
+    ----------
+    sim : IdealRateSimulator
+        Simulator to reset.
+    rng : numpy.random.Generator
+        Source of pose and velocity samples.
+
+    Returns
+    -------
+    None
+        Updates the simulator in place.
+    """
     model, data = sim.model, sim.data
     mujoco.mj_resetData(model, data)
     drone = sim.drone_model
     qpos_start = model.jnt_qposadr[drone.drone_free_id]
     dof_start = drone.drone_dof_adr
-    data.qpos[qpos_start:qpos_start + 3] = [0, 0, 5]
-    roll, pitch = np.deg2rad(rng.uniform(-30, 30, size=2))
-    yaw = rng.uniform(0, 2 * np.pi)
+    data.qpos[qpos_start:qpos_start + 3] = INITIAL_POSITION_M
+    roll, pitch = np.deg2rad(rng.uniform(*ROLL_PITCH_BOUNDS_DEG, size=2))
+    yaw = rng.uniform(*YAW_BOUNDS_RAD)
     r, p, y = roll / 2, pitch / 2, yaw / 2
     cr, cp, cy = np.cos([r, p, y])
     sr, sp, sy = np.sin([r, p, y])
@@ -37,17 +61,30 @@ def reset_pose(sim, rng):
         cr * sp * cy + sr * cp * sy,
         cr * cp * sy - sr * sp * cy,
     ]
-    data.qvel[dof_start:dof_start + 3] = rng.uniform(-1, 1, size=3)
+    data.qvel[dof_start:dof_start + 3] = rng.uniform(*LINEAR_VELOCITY_BOUNDS_M_S, size=3)
     data.qpos[[drone.joint1_qpos_adr, drone.joint2_qpos_adr]] = np.deg2rad(
-        rng.uniform([-50, -120], [50, 120])
+        rng.uniform(JOINT_ANGLE_LOWER_DEG, JOINT_ANGLE_UPPER_DEG)
     )
     data.qvel[[drone.joint1_dof_adr, drone.joint2_dof_adr]] = np.deg2rad(
-        rng.uniform(-60, 60, size=2)
+        rng.uniform(*JOINT_RATE_BOUNDS_DEG_S, size=2)
     )
     mujoco.mj_forward(model, data)
 
 
 def observation(sim):
+    """Encode the current drone and pendulum state in STATE_NAMES order.
+
+    Parameters
+    ----------
+    sim : IdealRateSimulator
+        Simulator to read.
+
+    Returns
+    -------
+    numpy.ndarray, float32, shape (11,)
+        Roll, pitch, cosine and sine of yaw, world velocity, and two joint angles and
+        rates.
+    """
     drone = sim.drone_model
     rot = sim.data.xmat[drone.drone_id].reshape(3, 3)
     roll = math.atan2(rot[2, 1], rot[2, 2])
@@ -61,6 +98,18 @@ def observation(sim):
 
 
 def generate_chunk(job):
+    """Simulate independently reset trajectories under randomly sampled commands.
+
+    Parameters
+    ----------
+    job : tuple[int, int, int]
+        Trajectory count N, control steps L per trajectory, and random seed.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, numpy.ndarray]
+        Float32 states of shape (N, L + 1, 11) and actions of shape (N, L, 4).
+    """
     count, length, seed = job
     rng = np.random.default_rng(seed)
     scene = STARLING_MODEL_PATH.with_name("starling2max_pendulum_floor.xml")
@@ -77,8 +126,8 @@ def generate_chunk(job):
         states[index, 0] = observation(sim)
         for step in range(length):
             action = [
-                hover_thrust * rng.uniform(0.6, 1.4),
-                *np.deg2rad(rng.uniform(-20, 20, size=3)),
+                hover_thrust * rng.uniform(*THRUST_HOVER_FACTOR_BOUNDS),
+                *np.deg2rad(rng.uniform(*BODY_RATE_BOUNDS_DEG_S, size=3)),
             ]
             actions[index, step] = action
             sim.step(actions[index, step], n_substeps=substeps)
@@ -91,6 +140,14 @@ def generate_chunk(job):
 
 
 def main():
+    """Parse command-line settings and write training, validation, and test splits to a
+    NumPy archive.
+
+    Returns
+    -------
+    None
+        Writes the dataset to the requested path.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("SimpleModel/runs/data.npz"))
     parser.add_argument("--train", type=int, default=250_000)

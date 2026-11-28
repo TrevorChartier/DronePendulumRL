@@ -28,6 +28,39 @@ class StarlingPendulumEnv(gym.Env):
         max_angular_velocity=20.0,
         terminal_penalty=100.0,
     ):
+        """Load Starling dynamics and configure the position-action controller, spaces, and
+        limits.
+
+        Parameters
+        ----------
+        model_path : str or pathlib.Path
+            MJCF scene path.
+        policy_dt : float
+            Time between policy actions in s.
+        episode_limit : int
+            Maximum number of policy steps.
+        render_mode : str or None
+            RGB array mode or disabled.
+        max_position_error : float
+            Maximum horizontal displacement in m.
+        min_altitude : float
+            Minimum allowed altitude in m.
+        max_altitude : float
+            Maximum allowed altitude in m.
+        max_tilt_angle : float
+            Maximum angle between the body and world vertical axes in rad.
+        max_linear_velocity : float
+            Maximum linear speed in m/s.
+        max_angular_velocity : float
+            Maximum angular speed in rad/s.
+        terminal_penalty : float
+            Additional cost on safety termination.
+
+        Returns
+        -------
+        None
+            Initializes the environment.
+        """
         if render_mode not in (None, "rgb_array"):
             raise ValueError("render_mode must be None or 'rgb_array'")
         self.dynamics = StarlingPendulumDynamics(model_path)
@@ -60,6 +93,14 @@ class StarlingPendulumEnv(gym.Env):
         self.step_count = 0
 
     def _batched_state(self):
+        """Add a batch dimension to the drone state for the waypoint controller.
+
+        Returns
+        -------
+        BatchedDroneState
+            One drone with position, velocity, and angular velocity of shape (1, 3), and
+            rotation of shape (1, 3, 3).
+        """
         return BatchedDroneState(
             drone_position=self.state.drone.position[None, :],
             drone_velocity=self.state.drone.velocity[None, :],
@@ -68,6 +109,14 @@ class StarlingPendulumEnv(gym.Env):
         )
 
     def _observation(self):
+        """Pack the drone and pendulum state into a flat observation.
+
+        Returns
+        -------
+        numpy.ndarray, float32, shape (24,)
+            Position, velocity, flattened rotation, body rates, joint sines, joint
+            cosines, and joint rates.
+        """
         q = self.state.joint_positions
         return np.asarray(
             np.concatenate([
@@ -81,6 +130,20 @@ class StarlingPendulumEnv(gym.Env):
         )
 
     def reset(self, seed=None, options=None):
+        """Reset the controller and dynamics and sample new pendulum angles and rates.
+
+        Parameters
+        ----------
+        seed : int or None
+            Optional Gymnasium random seed.
+        options : dict or None
+            Unused reset options.
+
+        Returns
+        -------
+        tuple[numpy.ndarray, dict]
+            Float32 initial observation of shape (24,) and termination info.
+        """
         super().reset(seed=seed)
         self.state = self.dynamics.reset()
         angles = self.np_random.uniform(-np.deg2rad(10), np.deg2rad(10), 2)
@@ -95,6 +158,13 @@ class StarlingPendulumEnv(gym.Env):
         return self._observation(), {"termination_reason": None}
 
     def _safety_reason(self):
+        """Check the drone position, altitude, tilt, and speeds against episode limits.
+
+        Returns
+        -------
+        str or None
+            First exceeded limit, or None if the state is within limits.
+        """
         position = self.state.drone.position
         if np.linalg.norm(position[:2] - self.reference_position[:2]) > self.max_position_error:
             return "position_limit"
@@ -112,6 +182,19 @@ class StarlingPendulumEnv(gym.Env):
         return None
 
     def step(self, action):
+        """Track a waypoint for one policy interval and score the resulting state.
+
+        Parameters
+        ----------
+        action : array-like, shape (3,)
+            World-frame horizontal offsets and absolute altitude in m.
+
+        Returns
+        -------
+        tuple[numpy.ndarray, float, bool, bool, dict]
+            Float32 observation (24,), reward, termination flag, truncation flag, and
+            diagnostics.
+        """
         action = np.asarray(action, dtype=np.float32)
         for _ in range(self.control_steps):
             thrusts = self.controller.compute_control(
@@ -156,9 +239,24 @@ class StarlingPendulumEnv(gym.Env):
         return observation, float(reward), terminated, truncated, info
 
     def close(self):
+        """Release the dynamics renderer.
+
+        Returns
+        -------
+        None
+            Closes resources in place.
+        """
         self.dynamics.close()
 
     def render(self):
+        """Render the current Starling state when RGB output is enabled.
+
+        Returns
+        -------
+        numpy.ndarray or None
+            RGB frame of shape (480, 640, 3) and dtype uint8 by default, or None if
+            disabled.
+        """
         if self.render_mode != "rgb_array":
             return None
         return self.dynamics.render()

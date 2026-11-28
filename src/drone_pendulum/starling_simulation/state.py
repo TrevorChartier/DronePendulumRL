@@ -29,4 +29,11 @@ class BatchedDroneState:
 
     @property
     def num_envs(self):
+        """Read the batch size from the position array.
+
+        Returns
+        -------
+        int
+            Number of drone states in the batch.
+        """
         return self.drone_position.shape[0]
