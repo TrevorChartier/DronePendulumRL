@@ -13,6 +13,7 @@ Plan:
 import numpy as np
 
 from drone_pendulum.controllers.base import Controller
+from drone_pendulum.simulation.friction import without_frictionloss
 
 
 def linearize(env, x_eq: np.ndarray, u_eq: np.ndarray, eps: float = 1e-5):
@@ -42,20 +43,25 @@ def linearize(env, x_eq: np.ndarray, u_eq: np.ndarray, eps: float = 1e-5):
         env.sim.reset(x)
         env.sim.step(u, n_substeps=env.frame_skip)
         return env.sim.drone_model.get_state_vector()
-    A = np.zeros((10, 10))
-    for i in range(10):
-        e_i = np.zeros(10)
-        e_i[i] = 1.0
-        A[:, i] = (f(x_eq + eps * e_i, u_eq) - f(x_eq - eps * e_i, u_eq)) / (2 * eps)
-    B = np.zeros((10, 2))
-    for j in range(2):
-        e_j = np.zeros(2)
-        e_j[j] = 1.0
-        B[:, j] = (f(x_eq, u_eq + eps * e_j) - f(x_eq, u_eq - eps * e_j)) / (2 * eps)
-    # The CAD model's airframe centre of mass is 0.04 mm off the roll axis, so one step
-    # from hover drifts by ~2e-4 rad/s; 1e-3 still catches a wrong u_eq (a 1% thrust
-    # error alone gives ~1e-3 m/s per 10 ms step).
-    assert np.allclose(f(x_eq, u_eq), x_eq, atol=1e-3), "f(x_eq, u_eq) != x_eq; check your u_eq"
+    # Coulomb (dry) bearing friction is switched off while differencing: from rest the
+    # joint would stick and the finite differences would report a large spurious damping
+    # (joint-rate decay of 0.37 per step instead of 0.99 on the CAD model). The viscous
+    # damping stays in the linear model; dry friction acts as a disturbance.
+    with without_frictionloss(env.sim.model):
+        A = np.zeros((10, 10))
+        for i in range(10):
+            e_i = np.zeros(10)
+            e_i[i] = 1.0
+            A[:, i] = (f(x_eq + eps * e_i, u_eq) - f(x_eq - eps * e_i, u_eq)) / (2 * eps)
+        B = np.zeros((10, 2))
+        for j in range(2):
+            e_j = np.zeros(2)
+            e_j[j] = 1.0
+            B[:, j] = (f(x_eq, u_eq + eps * e_j) - f(x_eq, u_eq - eps * e_j)) / (2 * eps)
+        # The CAD model's airframe centre of mass is 0.04 mm off the roll axis, so one
+        # step from hover drifts by ~2e-4 rad/s; 1e-3 still catches a wrong u_eq (a 1%
+        # thrust error alone gives ~1e-3 m/s per 10 ms step).
+        assert np.allclose(f(x_eq, u_eq), x_eq, atol=1e-3), "f(x_eq, u_eq) != x_eq; check your u_eq"
     env.sim.reset(x_eq)  # reset to equilibrium for safety
     return A, B
 

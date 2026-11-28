@@ -146,6 +146,16 @@ and damps pushes completely. `lqr_2d.solve_dare` falls back to Riccati iteration
 `scipy.linalg.solve_discrete_are` returns a wrong solution for this badly conditioned
 system.
 
+**Bearing friction.** The CAD pendulum joints (`cad_pendulum.xml`) have viscous damping
+(3e-4 N m s/rad) and Coulomb friction (1e-3 N m on joint1, 5e-4 N m on joint2). These are
+estimates, not identified values: with the drone held still, a 30° release dies out in
+about 10 s. To identify them, hold the drone, release the payload, and fit the decay
+(exponential part → damping, linear part and final resting angle → Coulomb friction).
+`simulation/friction.py` reads and overrides them at runtime (`set_pendulum_friction`),
+e.g. for domain randomization. `lqr_2d.linearize` switches Coulomb friction off while
+differencing, since a joint at rest would stick and look heavily damped. The original
+models keep their viscous damping only.
+
 **Check the hinge axis.** In the CAD frame the bearings rotate about body +y, so the
 payload swings along body x. Confirm this matches the flight controller's body frame
 before testing on hardware.
