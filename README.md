@@ -74,10 +74,24 @@ The MuJoCo scenes share the CAD meshes, joint geometry, and inertial properties 
 Note: gravity always 9.81 downwards; air resistance enabled
 
 4. Train prediction model s' (s,a) on randomly generated poses
+See AdvancedModel (s, a) -> (s') where s does not observe pendulum,
+AdvancedModel2 (s, a) -> (s') where s does not observe pendulum but s' makes a prediction about pendulum, and
+SimpleModel (s,a) -> (s') where the pendulum is observed.
 
 5. Define a reward function.
+General Ideas:
+>Penalize the state; want to zero out all states (s^T Q s)
+>Penalize control effort; want to reduce the effort exerted by the drone to some extent (a^T R a)
+>Penalize large changes in control effort; make it smooth (da^T T da)
+>Penalize displacement in x y z (p^T U p)
+>Have two scaling parameters: one to normalize based on the range of that state/action variable, another as a relative weight.
 
--> Come up with a reward function here
+Hyperparameters: gamma [0.9,1.0], nSampled [100,10000], horizonLength[1,20], weight matrices Q, R, T, U
+Other variables: which prediction model to use
+Fixed: Action sampling range
+
+
+See [Planner](Planner/README.md) for the state, effort, slew, and displacement costs used by random-shooting MPC, plus viewer and SimpleModel evaluation commands.
 
 6. Check that we aren't going out of domain after training on random dataset, otherwise we are going to have to train based on actions chosen by model like in homework 4
 

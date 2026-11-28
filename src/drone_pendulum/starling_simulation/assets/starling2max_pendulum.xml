@@ -3,6 +3,10 @@
 
   <option timestep="0.01" density="1.225" viscosity="1.8e-5"/>
 
+  <visual>
+    <headlight ambient="0.7 0.7 0.7"/>
+  </visual>
+
   <default>
     <default class="starling2max">
       <!-- Per-rotor ctrlrange upper bound = F at OMEGA_MAX from the dynamometer
