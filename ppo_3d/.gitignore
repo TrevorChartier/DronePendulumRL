@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+versions/*/ckpt/
+versions/*/tb/
+versions/*/*.mp4
+versions/_aborted*/
+MUJOCO_LOG.TXT
