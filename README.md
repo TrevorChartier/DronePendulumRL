@@ -108,6 +108,95 @@ the torque the desired rate response needs (`--no-rate-comp` shows the failure w
 it). On hardware, the flight controller's own rate loop replaces this P loop: turn the
 compensation off, or set `rate_loop_gain` / `k_rate` to match it.
 
+## Linear MPC (3D)
+
+`controllers/mpc_3d.py` (`LinearMPC3D`) is a payload-aware tracking controller for the 3D
+env. Unlike the geometric tracker, its prediction model includes the pendulum, and it
+previews the reference over the horizon.
+
+- **Model:** 16 states (position, attitude rotation vector, joint angles, and their
+  rates) and the env's 4 normalized actions. `linearize_3d` builds it by finite
+  differences of one control step through the env's own simulator about hover,
+  including the inner rate loop.
+- **Problem:** quadratic tracking cost with an LQR terminal cost, a penalty on input
+  changes, and the hard action limits [-1, 1]. Horizon 40 steps (0.8 s), with move
+  blocking down to 11 input blocks.
+- **Solver:** condensed QP. The unconstrained optimum is used when it is feasible;
+  otherwise `scipy.optimize.lsq_linear` (BVLS) solves it exactly. About 3–6 ms per
+  step, 15 ms worst case with constraints active.
+- **Reference:** position and velocity from the trajectory; attitude and rates from
+  differential flatness; zero joint angles (the payload hangs along the thrust axis).
+- **Offsets:** a disturbance estimate on the rate states removes steady offsets.
+
+```bash
+python scripts/run_tracking.py --model 3d --traj figure8 --controller mpc
+```
+
+RMS tracking error on 12 s runs, default trajectories (`make_trajectory` defaults):
+
+| | Geometric (orig / CAD) | MPC (orig / CAD) |
+| --- | --- | --- |
+| Circle | 0.64 / 1.30 cm | 0.28 / 0.09 cm |
+| Figure-8 | 0.58 / 0.97 cm | 0.46 / 0.05 cm |
+| Waypoints | 0.76 / 0.84 cm | 0.58 / 0.08 cm |
+
+The MPC also roughly halves the payload swing. On a 2 s lap of a 0.5 m circle the action
+limits bind: the MPC holds 13 cm RMS on the original model, while the geometric tracker
+drifts to 60 cm. The model is linearized at hover with yaw near zero, so it is only
+accurate up to about 20–25° of tilt.
+
+## Hardware CAD models
+
+`drone_pendulum_cad.xml` (3D) and `drone_pendulum_2d_cad.xml` (planar) are built from the
+hardware CAD (URDF and STL meshes from the `mbrl` branch). The original models remain
+the defaults, so existing training runs are unaffected. The CAD models use the same body
+and joint names, so pass them as `model_path`:
+
+```python
+from drone_pendulum.envs.registration import CAD_MODEL_PATH, PLANAR_CAD_MODEL_PATH
+env3d = gym.make(ENV_ID, model_path=str(CAD_MODEL_PATH))
+env2d = PlanarDronePendulumEnv(PlanarEnvConfig(model_path=str(PLANAR_CAD_MODEL_PATH)))
+```
+
+| | Original models | CAD models |
+| --- | --- | --- |
+| Drone + payload mass | 1.0 + 0.25 kg | 0.6 + 0.23 kg |
+| Links | 0.5 m + 0.5 m | 100 mm + 75 mm |
+| Pendulum swing modes (drone held) | 0.56 / 1.18 Hz | 1.4 / 2.35 Hz |
+| Hinge (bearing) axis | body x | body y (CAD frame) |
+| Rigid-axis inertia vs. bare drone | 11x (pitch) | 2.6x (roll) |
+
+Run the demos on the CAD models with `--cad`:
+
+```bash
+python scripts/run_tracking.py --model 3d --traj figure8 --cad
+```
+
+```bash
+python scripts/run_planar.py --cad --controller lqr --push 1.0 --render
+```
+
+`--cad` in `run_tracking.py` also enables integral action (`ki`), which removes a small
+steady offset caused by the CAD links' slightly off-axis centres of mass. Typical RMS
+tracking error: 0.2–0.3 cm planar, 0.8–1.6 cm 3D. The LQR builds on the CAD planar model
+and damps pushes completely. `lqr_2d.solve_dare` falls back to Riccati iteration because
+`scipy.linalg.solve_discrete_are` returns a wrong solution for this badly conditioned
+system.
+
+**Bearing friction.** The CAD pendulum joints (`cad_pendulum.xml`) have viscous damping
+(3e-4 N m s/rad) and Coulomb friction (1e-3 N m on joint1, 5e-4 N m on joint2). These are
+estimates, not identified values: with the drone held still, a 30° release dies out in
+about 10 s. To identify them, hold the drone, release the payload, and fit the decay
+(exponential part → damping, linear part and final resting angle → Coulomb friction).
+`simulation/friction.py` reads and overrides them at runtime (`set_pendulum_friction`),
+e.g. for domain randomization. `lqr_2d.linearize` switches Coulomb friction off while
+differencing, since a joint at rest would stick and look heavily damped. The original
+models keep their viscous damping only.
+
+**Check the hinge axis.** In the CAD frame the bearings rotate about body +y, so the
+payload swings along body x. Confirm this matches the flight controller's body frame
+before testing on hardware.
+
 ## Planar PPO training and evaluation
 
 Run from the repository root after installing the project. With pip, activate your

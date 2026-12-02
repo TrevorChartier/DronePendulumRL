@@ -1,0 +1,25 @@
+<!-- Physical model from urdf/drone_pendulum_description.
+
+     Bearing friction (estimates, not yet identified on the hardware):
+       damping      viscous torque per joint speed [N m s/rad]
+       frictionloss Coulomb (dry) friction torque [N m]: the joint sticks until the
+                    applied torque exceeds it. joint1 carries the whole payload, so
+                    it gets the larger value.
+     To identify: hold the drone fixed, release the payload from ~30 deg, and fit
+     the decay. Exponential decay -> damping; linear decay and the angle it stops
+     at -> frictionloss. Override at runtime with
+     drone_pendulum.simulation.friction.set_pendulum_friction. -->
+<mujocoinclude>
+    <body name="link1" pos="0 0 -0.041" quat="0 0 0.7071067811865476 0.7071067811865476">
+        <joint name="joint1" type="hinge" axis="0 0 1" limited="false" damping="0.0003" frictionloss="0.001" />
+        <inertial pos="0 -0.06122088993 0.00224349809" mass="0.16460167956" fullinertia="0.00044629143170333 0.00009763661936700 0.00036140296540746 6.5358E-12 -2.0825E-13 -0.00000099083993749" />
+        <geom name="upper_arm_mesh" type="mesh" mesh="link1" contype="2" conaffinity="1" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+        <site name="link1_tip" pos="0 -0.1 0" size="0.001" rgba="0 0 0 0" />
+        <body name="link2" pos="0 -0.1 0">
+            <joint name="joint2" type="hinge" axis="0 0 1" limited="false" damping="0.0003" frictionloss="0.0005" />
+            <inertial pos="0 -0.0375 0" mass="0.067" fullinertia="0.00008748228316206 0.00000559392736459 0.00008891744393024 0 0 0" />
+            <geom name="lower_arm_mesh" type="mesh" mesh="link2" contype="2" conaffinity="1" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+            <site name="link2_tip" pos="0 -0.075 0" size="0.001" rgba="0 0 0 0" />
+        </body>
+    </body>
+</mujocoinclude>
