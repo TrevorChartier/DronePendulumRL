@@ -409,5 +409,127 @@
     ],
     "bare_mass": 1.0,
     "total_mass": 1.25
+  },
+  "mpc": {
+    "tracking": {
+      "geometric": {
+        "circle": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 0.27374495541932203,
+          "max_err_cm": 0.687837144069085,
+          "max_swing_deg": 10.939696417599555,
+          "mean_ms": 0.2800046666137253,
+          "max_ms": 1.6200999962165952,
+          "constrained_frac": 0.0
+        },
+        "figure8": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 1.270549472444134,
+          "max_err_cm": 2.2923440497149903,
+          "max_swing_deg": 35.11540932171845,
+          "mean_ms": 0.2517955001288404,
+          "max_ms": 1.0957999911624938,
+          "constrained_frac": 0.0
+        },
+        "waypoints": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 0.7443009829183804,
+          "max_err_cm": 1.9390426166922943,
+          "max_swing_deg": 14.632895583858232,
+          "mean_ms": 0.21831683441026448,
+          "max_ms": 1.0755000112112612,
+          "constrained_frac": 0.0
+        }
+      },
+      "regular": {
+        "circle": {
+          "completed": false,
+          "duration_s": 7.379999999999931,
+          "rms_err_cm": null,
+          "max_err_cm": 171.96421974705544,
+          "max_swing_deg": 66.69435574336009,
+          "mean_ms": 0.27684850976638353,
+          "max_ms": 1.5352999907918274,
+          "constrained_frac": 0.0
+        },
+        "figure8": {
+          "completed": false,
+          "duration_s": 6.6799999999999455,
+          "rms_err_cm": null,
+          "max_err_cm": 153.92220847700037,
+          "max_swing_deg": 63.653883901048665,
+          "mean_ms": 0.24519461072203397,
+          "max_ms": 0.608200003625825,
+          "constrained_frac": 0.0
+        },
+        "waypoints": {
+          "completed": false,
+          "duration_s": 5.219999999999977,
+          "rms_err_cm": null,
+          "max_err_cm": 195.66855825940044,
+          "max_swing_deg": 63.26276227250686,
+          "mean_ms": 0.22527241345202387,
+          "max_ms": 0.6810000049881637,
+          "constrained_frac": 0.0
+        }
+      },
+      "mpc": {
+        "circle": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 0.12094233691862499,
+          "max_err_cm": 0.560666698021547,
+          "max_swing_deg": 8.45823073042668,
+          "mean_ms": 3.879401500792786,
+          "max_ms": 7.519800012232736,
+          "constrained_frac": 0.0
+        },
+        "figure8": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 1.3461380009905728,
+          "max_err_cm": 2.880470121501118,
+          "max_swing_deg": 30.013225581047465,
+          "mean_ms": 3.8249913339677732,
+          "max_ms": 7.6348999864421785,
+          "constrained_frac": 0.0
+        },
+        "waypoints": {
+          "completed": true,
+          "duration_s": 11.999999999999833,
+          "rms_err_cm": 0.5819353132394266,
+          "max_err_cm": 1.2758422000281986,
+          "max_swing_deg": 11.072880362067394,
+          "mean_ms": 1.6733433327560003,
+          "max_ms": 5.3699999989476055,
+          "constrained_frac": 0.0
+        }
+      }
+    },
+    "fast_circle": {
+      "geometric": {
+        "completed": true,
+        "duration_s": 11.999999999999833,
+        "rms_err_cm": 59.28394121762539,
+        "max_err_cm": 112.72429486616528,
+        "max_swing_deg": 132.30631164072662,
+        "mean_ms": 0.24146550000295974,
+        "max_ms": 1.0374999837949872,
+        "constrained_frac": 0.0
+      },
+      "mpc": {
+        "completed": true,
+        "duration_s": 11.999999999999833,
+        "rms_err_cm": 13.156468111975359,
+        "max_err_cm": 19.95012949231527,
+        "max_swing_deg": 94.8264580731354,
+        "mean_ms": 5.848589000185409,
+        "max_ms": 13.629499997477978,
+        "constrained_frac": 0.9466666666666667
+      }
+    }
   }
 }

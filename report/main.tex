@@ -61,7 +61,11 @@ controller holds position but leaves the payload swinging. The tracking controll
 follow circles, figure-eights and waypoint paths to within about 1\,cm RMS. Because
 the pendulum hangs from single-axis bearings, the vehicle's effective pitch inertia
 is about $11\times$ its roll inertia, and a controller tuned for the bare drone
-becomes unstable in 3D. PPO training on the planar hover task is under way.
+becomes unstable in 3D. A payload-aware linear MPC, built on the same numerical
+linearization, previews the reference and respects the action limits. It matches or
+beats the tracker on our references, and on a fast circle where the actions saturate
+it tracks to 13\,cm RMS where the tracker drifts by 59\,cm. PPO training on the planar
+hover task is under way.
 \end{abstract}
 
 \keywords{Reinforcement Learning, Aerial Manipulation, Underactuated Systems}
@@ -91,7 +95,8 @@ This report covers the first stage and the infrastructure for the second:
         thrust and body-rate action interface (Section~\ref{sec:system});
   \item an LQR baseline from a numerical linearization of the simulator, and
         flatness-based trajectory-tracking controllers for both models that also serve
-        as the payload-unaware baseline (Section~\ref{sec:control});
+        as the payload-unaware baseline, and a payload-aware linear MPC for 3D tracking
+        (Section~\ref{sec:control});
   \item push-recovery and tracking experiments that set the bar the learned policy
         must beat, plus an analysis of how the single-axis hinges shape the 3D
         dynamics (Section~\ref{sec:experiments});
@@ -229,6 +234,48 @@ the model if the hinge axis or masses change. On hardware, the flight controller
 rate loop replaces the proportional loop modelled here. This term must then be
 re-identified, or removed if that loop already tracks rates well with the payload
 attached.
+
+\subsection{Linear MPC (3D)}
+\label{sec:mpc}
+The tracker above sees only the drone. As a payload-aware tracking baseline, we
+implemented a linear MPC~\citep{rawlings2017mpc} whose model contains the pendulum.
+The state is $x = [p, \vartheta, q, v, \omega, \dot q] \in \R^{16}$, where $p$ and
+$v$ are the world-frame position and velocity, $\vartheta$ is the attitude as a
+rotation vector, $\omega$ the body rates and $q$ the two joint angles. The input is the
+normalized action $u \in [-1,1]^4$. As for LQR, we linearize one 50\,Hz control step of
+the simulator about hover by central finite differences, which gives
+$x_{k+1} = A x_k + B u_k + c$, including the inner rate loop. The model therefore
+contains the effective inertia and the swing modes, with no hand-derived terms. The
+offset $c$ is zero here; it captures the drift of models whose links are slightly
+off-axis. At each step we solve
+\begin{equation}
+  \min_{u_0,\dots,u_{N-1}} \;
+  \sum_{k=1}^{N} \|x_k - x^r_k\|^2_{Q} + \|x_N - x^r_N\|^2_{P}
+  + \sum_{k=0}^{N-1} \|u_k - u^r_k\|^2_{R} + \|u_k - u_{k-1}\|^2_{S}
+  \quad \text{s.t.}\; -1 \le u_k \le 1,
+\end{equation}
+over a horizon of $N = 40$ steps (0.8\,s), and apply $u_0$. The reference $x^r_k$
+previews the trajectory over the horizon. Its position and velocity come directly from
+the trajectory, its attitude and rates from flatness (to first order,
+$\vartheta^r = [-a_{r,y}, a_{r,x}]/g$ and $\omega^r = [-j_{r,y}, j_{r,x}]/g$ for
+roll and pitch), and its joint angles are zero, since under steady acceleration the
+links hang along the thrust axis. $Q$ follows Bryson's rule (2\,cm in position,
+0.15\,rad in the joint angles), and $P$ is the LQR cost-to-go from the Riccati
+equation. A disturbance estimate on the rate states, the filtered one-step prediction
+error, removes steady offsets~\citep{pannocchia2003offset}.
+
+We condense the problem into a quadratic program over the inputs only. Holding the
+inputs constant over blocks of 1, 2, 4 and 8 steps (move blocking) reduces it to 44
+variables. When the unconstrained optimum satisfies the bounds we use it directly.
+Otherwise we solve the box-constrained problem exactly as a bounded least-squares
+problem (BVLS in SciPy). One step takes 2--4\,ms on average and at most 10\,ms with the
+constraints active, within the 20\,ms control period.
+
+One detail mattered: after a MuJoCo step, body positions and orientations still
+reflect the state one physics substep earlier. Differencing with them gave a model
+that moved only 9/10 of the distance per step, and the MPC ran two steps ahead of the
+reference. We therefore read the pose from the generalized coordinates when
+linearizing.
 
 %===============================================================================
 \section{Reinforcement Learning Setup (planar hover)}
@@ -406,20 +453,72 @@ trajectory. For hardware, this means the flight controller needs either the tota
 mass or a hover-thrust estimate, and a pitch rate loop retuned with the payload
 attached, before we can compare learned and classical controllers fairly.
 
+\subsection{Linear MPC vs.\ geometric tracking (3D)}
+\label{sec:exp_mpc}
+We repeat the 3D tracking runs of Table~\ref{tab:track} with the MPC. We also fly a
+fast circle (0.5\,m radius, 2\,s per lap, centripetal acceleration 4.9\,m/s$^2$), on
+which the action limits bind.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{3D tracking, RMS / max error in cm and maximum link swing from vertical.
+  ``Geometric'' is the flatness-based tracker of Table~\ref{tab:track}. ``Regular'' is
+  the bare-drone version of Section~\ref{sec:exp_aware}.}
+  \label{tab:mpc}
+  \begin{tabular}{l|ccc|c}
+    \toprule
+    Controller & Circle & Figure-8 & Waypoints & Fast circle (2\,s lap) \\
+    \midrule
+    Regular & fails at 7.4\,s & fails at 6.7\,s & fails at 5.2\,s & -- \\
+    Geometric & 0.27 / 0.69 & 1.27 / 2.29 & 0.74 / 1.94 & 59.3 / 113 \\
+    Linear MPC & \textbf{0.12} / \textbf{0.56} & 1.35 / 2.88 & \textbf{0.58} / \textbf{1.28} & \textbf{13.2} / \textbf{20.0} \\
+    \midrule
+    max swing, geometric & $10.9^\circ$ & $35.1^\circ$ & $14.6^\circ$ & $132^\circ$ \\
+    max swing, MPC & $8.5^\circ$ & $30.0^\circ$ & $11.1^\circ$ & $95^\circ$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/mpc.pdf}
+  \caption{Geometric tracker vs.\ linear MPC in 3D. Left and centre: tracking error
+  and maximum link swing on the figure-eight. Right: path on the fast circle after
+  $t = 4$\,s, with the reference dashed. The MPC respects the action limits while it
+  plans and settles onto a slightly smaller loop. The geometric tracker's
+  commands saturate and its path wanders.}
+  \label{fig:mpc}
+\end{figure}
+
+Table~\ref{tab:mpc} and Fig.~\ref{fig:mpc} show the results. On the circle and the
+waypoints, the MPC's preview halves the RMS error and lowers the peak swing by
+2--3$^\circ$. On the figure-eight the two controllers track equally well, and the MPC
+swings the payload $5^\circ$ less. There the links reach $30^\circ$, beyond the range
+where the hover linearization is accurate. The constraint handling matters most on
+the fast circle: the QP is constrained on 95\% of steps, and the MPC holds 13\,cm RMS.
+The geometric tracker's saturated commands leave it 59\,cm off on average, with the
+payload swinging through $132^\circ$. The MPC uses only the hover linearization at
+yaw near zero. Re-linearizing along the reference (LTV-MPC) would extend it to larger
+tilts and headings.
+
 %===============================================================================
 \section{Discussion and Next Steps}
 \label{sec:next}
 The baselines bracket the behaviour we want from the learned policy. LQR damps the
 swing but needs large drone excursions and relies on a hover linearization. The
 payload-unaware controller holds the drone precisely but leaves the payload
-oscillating. Our next steps are:
+oscillating. The linear MPC shows how much a payload model and preview are worth near
+hover and under saturation. Like LQR, it is limited to the region where the hover
+linearization holds, which is the region the learned policy should extend. Our next
+steps are:
 \begin{enumerate}
   \item \textbf{Planar RL:} finish PPO hover and push-recovery training, then compare
         with SAC and TD3 under the protocol of Table~\ref{tab:push}. Add the
         region-of-attraction and parameter-mismatch metrics from the proposal.
   \item \textbf{3D environment:} replace the placeholder reward, add the push
-        disturbance schedule, and extend LQR to 3D using the same numerical
-        linearization.
+        disturbance schedule, and evaluate the MPC (which with a hover reference is a
+        3D LQR with constraints) on 3D push recovery.
   \item \textbf{Robustness:} randomize payload mass, link lengths and actuation delay
         during training, and evaluate under mismatch.
   \item \textbf{Hardware:} identify the real rate loop with the payload attached,
