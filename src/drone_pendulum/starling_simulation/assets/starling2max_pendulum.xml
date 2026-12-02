@@ -9,12 +9,9 @@
 
   <default>
     <default class="starling2max">
-      <!-- Per-rotor ctrlrange upper bound = F at OMEGA_MAX from the dynamometer
-           curve (agent_assets/starling2max_prop_coeffs.md): F = kT·ω².
-           Dynamics converts commanded thrust → ω → F before mj_step.
-           Yaw gear z-component = τ/F = kQ/kT ≈ 0.01358 m (sign-flipped for FLU). -->
+      <!-- CAD pendulum benchmark caps each rotor at 60% of full thrust. -->
       <geom mass="0"/>
-      <motor ctrlrange="0 6.26"/>
+      <motor ctrlrange="0 3.76"/>
       <site group="5"/>
     </default>
   </default>
@@ -28,13 +25,11 @@
       <camera name="track" pos="-1 0 .5" xyaxes="0 -1 0 1 0 2" mode="trackcom"/>
       <include file="../../simulation/assets/cad_airframe.xml"/>
       <site name="imu" pos="0 0 0"/>
-      <!-- Rotor positions from starling2max.urdf joint origins (190 x 260 mm
-           motor-to-motor, datasheet geometry). Ordering: front-right,
-           rear-left, front-left, rear-right (X-quad). -->
-      <site name="thrust1" pos=" 0.095 -0.130 0.0195"/>
-      <site name="thrust2" pos="-0.095  0.130 0.0195"/>
-      <site name="thrust3" pos=" 0.095  0.130 0.0195"/>
-      <site name="thrust4" pos="-0.095 -0.130 0.0195"/>
+      <!-- CAD-frame motor order (FLU): front-right, rear-left, front-left, rear-right. -->
+      <site name="thrust1" pos=" 0.130 -0.095 0.0195"/>
+      <site name="thrust2" pos="-0.130  0.095 0.0195"/>
+      <site name="thrust3" pos=" 0.130  0.095 0.0195"/>
+      <site name="thrust4" pos="-0.130 -0.095 0.0195"/>
       <include file="../../simulation/assets/cad_pendulum.xml"/>
     </body>
   </worldbody>

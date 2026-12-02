@@ -69,9 +69,9 @@ _LOGFILE_ROTOR_X = _PX4_LOGFILE_ROTOR_PX
 _LOGFILE_ROTOR_Y = -_PX4_LOGFILE_ROTOR_PY
 _LOGFILE_GEAR_YAW = -_PX4_LOGFILE_ROTOR_KM
 
-# Starling 2 Max MJCF / URDF geometry (FLU body frame).
-_PHYSICAL_ROTOR_X = np.array([0.095, -0.095, 0.095, -0.095])
-_PHYSICAL_ROTOR_Y = np.array([-0.130, 0.130, 0.130, -0.130])
+# CAD pendulum geometry for callers without a compiled scene (FLU).
+_PHYSICAL_ROTOR_X = np.array([0.130, -0.130, 0.130, -0.130])
+_PHYSICAL_ROTOR_Y = np.array([-0.095, 0.095, 0.095, -0.095])
 _PHYSICAL_GEAR_YAW = np.array([
     -YAW_GEAR_RATIO,
     -YAW_GEAR_RATIO,
@@ -80,7 +80,7 @@ _PHYSICAL_GEAR_YAW = np.array([
 ])
 
 
-def build_starling2max_mixer(*, use_physical_mixer: bool = False) -> np.ndarray:
+def build_starling2max_mixer(*, use_physical_mixer: bool = False, model=None) -> np.ndarray:
     """Build the matrix that maps rotor thrusts to collective thrust and body torques.
 
     Parameters
@@ -94,7 +94,12 @@ def build_starling2max_mixer(*, use_physical_mixer: bool = False) -> np.ndarray:
     numpy.ndarray, shape (4, 4)
         Mixer with output rows for collective thrust and roll, pitch, and yaw torques.
     """
-    if use_physical_mixer:
+    if use_physical_mixer and model is not None:
+        actuator_ids = [model.actuator(f"thrust{i}").id for i in range(1, 5)]
+        sites = model.actuator_trnid[actuator_ids, 0]
+        rotor_x, rotor_y = model.site_pos[sites, :2].T
+        gear_yaw = model.actuator_gear[actuator_ids, 5]
+    elif use_physical_mixer:
         rotor_x = _PHYSICAL_ROTOR_X
         rotor_y = _PHYSICAL_ROTOR_Y
         gear_yaw = _PHYSICAL_GEAR_YAW
@@ -214,9 +219,12 @@ class SE3Controller:
         self._kv = np.asarray(kv, dtype=float)
         self._kR = np.asarray(k_R, dtype=float)
         self._kOmega = np.asarray(k_Omega, dtype=float)
-        self._T_max = float(T_max)
+        rotor_ids = [model.actuator(f"thrust{i}").id for i in range(1, 5)]
+        limits = model.actuator_ctrlrange[rotor_ids, 1]
+        limited = model.actuator_ctrllimited[rotor_ids].astype(bool)
+        self._T_max = min(float(T_max), float(np.min(limits[limited], initial=np.inf)))
         self._g = float(g)
-        self._M_inv = np.linalg.inv(build_starling2max_mixer(use_physical_mixer=use_physical_mixer))
+        self._M_inv = np.linalg.inv(build_starling2max_mixer(use_physical_mixer=use_physical_mixer, model=model))
 
     @property
     def mass(self) -> float:

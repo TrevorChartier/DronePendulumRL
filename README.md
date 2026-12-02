@@ -1,4 +1,18 @@
 # DronePendulumRL
+
+The three dynamics MLPs live in [models](models/). The four MPC implementations are
+[random shooting](planners/RandomShooting/), [beam search](planners/BeamSearch/),
+[CEM](planners/CEM/), and [MPPI](planners/MPPI/). Shared evaluation code and results
+live in [planners](planners/).
+
+[Point and figure-eight evaluation (PDF)](Planner_Evaluation.pdf) compares all twelve model/planner combinations.
+To rerun with the saved point-tuned settings and rebuild the report from the repository root:
+
+```bash
+PYTHONPATH=.:src python -m planners.evaluate_combined
+python -m planners.report_combined
+```
+
 This is Percy's work on MBRL.
 This branch is implementation in 3D space MBRL, similar to hw4.
 
@@ -46,7 +60,7 @@ Action Variables: thrust (collective), p_des, q_des, r_des
 3. Define the bounds of the variables in training randomization
 
 Drone
->Position: Start at 5m above the floor; x=0, y=0; the drone should never collide with the floor
+>Position: Start at 5m above the floor; x=[-1,1], y=[-1,1]; the drone should never collide with the floor
 >Angular Position: [-30,30] degrees in roll and pitch; full [0,360] in yaw, encode yaw as cos(yaw) and sin(yaw) to avoid discontinuity when the angles circle back from 359 to 0; uniformly sampled
 >Velocities: [-1,1] m/s for vx, vy, and vz; uniformly sampled
 
@@ -55,8 +69,8 @@ Pendulum
 >Angular Velocities: [-60,60] degrees/s for omega1, omega2; uniformly sampled
 
 Actions
->Collective Thrust: [0.6,1.4] times the hover thrust; uniformly sampled
->Angular Velocities: [-20,20] degrees/s for p,q, and r; uniformly sampled
+>Collective Thrust: [0,15] newtons; uniformly sampled
+>Desired Body Rates: [-100,100] degrees/s for p and q, and [-60,60] degrees/s for r; uniformly sampled
 
 Control Interval
 >Let's start with 0.1s for now (~10Hz control seems reasonable for random shooting?)
@@ -78,6 +92,15 @@ See AdvancedModel (s, a) -> (s') where s does not observe pendulum,
 AdvancedModel2 (s, a) -> (s') where s does not observe pendulum but s' makes a prediction about pendulum, and
 SimpleModel (s,a) -> (s') where the pendulum is observed.
 
+To regenerate bounded trajectories and retrain all three MLPs, run:
+
+```bash
+PYTHONPATH=.:src python -m models.SimpleModel.generate_prefixes
+python -m models.SimpleModel.train_prefixes
+```
+
+The generator checks every physics tick against twice the starting magnitudes. It saves completed 0.1 s transitions up to the first violation, excluding the command and endpoint of the interrupted interval. Each prefix stays in one dataset split. At the start of an episode the history models repeat the reset observation and use zero for unavailable past commands. SimpleModel and AdvancedModel train on one-step targets. AdvancedModel2 averages normalized squared error across the available rollout targets, up to ten steps. Each model writes its checkpoint and per-horizon held-out errors to its own `runs/prefixes/` directory.
+
 5. Define a reward function.
 General Ideas:
 >Penalize the state; want to zero out all states (s^T Q s)
@@ -91,11 +114,22 @@ Other variables: which prediction model to use
 Fixed: Action sampling range
 
 
-See [Planner](Planner/README.md) for the state, effort, slew, and displacement costs used by random-shooting MPC, plus viewer and SimpleModel evaluation commands.
+See [Planner](planners/RandomShooting/README.md) for the state, effort, slew, and displacement costs used by random-shooting MPC, plus viewer and SimpleModel evaluation commands.
 
 6. Check that we aren't going out of domain after training on random dataset, otherwise we are going to have to train based on actions chosen by model like in homework 4
 
 7. Run the policy and see how well it works
+
+Evaluation Criteria:
+For point mode, "settling" is defined as:
+-Position error in x, y, AND z all under 0.1m
+-Attitude tilts: pitch and roll < 5 degs
+-Pendulum angles theta1 and theta2: < 5 degs
+*Tune hyperparameters to minimize settling time.
+
+For Tracking
+-RMSE
+*Tune hyperparameters to minimize RMSE.
 
 
 
