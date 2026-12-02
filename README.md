@@ -55,8 +55,8 @@ Pendulum
 >Angular Velocities: [-60,60] degrees/s for omega1, omega2; uniformly sampled
 
 Actions
->Collective Thrust: [0.6,1.4] times the hover thrust; uniformly sampled
->Angular Velocities: [-20,20] degrees/s for p,q, and r; uniformly sampled
+>Collective Thrust: [0,15] newtons; uniformly sampled
+>Desired Body Rates: [-100,100] degrees/s for p and q, and [-60,60] degrees/s for r; uniformly sampled
 
 Control Interval
 >Let's start with 0.1s for now (~10Hz control seems reasonable for random shooting?)
@@ -103,5 +103,7 @@ See [Planner](Planner/README.md) for the state, effort, slew, and displacement c
 from the starting-state bounds above. Positions and linear velocities use world
 coordinates. Angles and angular rates use radians and radians per second. Recover
 yaw in radians with atan2(sin_yaw, cos_yaw). Initial drone body rates p, q, and r
-are zero, matching the default simulator reset. Each row specifies the state
-before a controller applies its first command.
+are zero, matching the default simulator reset. Each row pairs the initial state
+with an independently sampled first command. The final four columns are thrust
+in newtons and desired body rates in radians per second. Apply that command for
+one 0.1 s control interval when running the test as a state-action case.
