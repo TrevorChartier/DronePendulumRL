@@ -46,7 +46,7 @@ Action Variables: thrust (collective), p_des, q_des, r_des
 3. Define the bounds of the variables in training randomization
 
 Drone
->Position: Start at 5m above the floor; x=0, y=0; the drone should never collide with the floor
+>Position: Start at 5m above the floor; x=[-1,1], y=[-1,1]; the drone should never collide with the floor
 >Angular Position: [-30,30] degrees in roll and pitch; full [0,360] in yaw, encode yaw as cos(yaw) and sin(yaw) to avoid discontinuity when the angles circle back from 359 to 0; uniformly sampled
 >Velocities: [-1,1] m/s for vx, vy, and vz; uniformly sampled
 
@@ -97,5 +97,11 @@ See [Planner](Planner/README.md) for the state, effort, slew, and displacement c
 
 7. Run the policy and see how well it works
 
+## Starting configuration dataset
 
-
+[starting_configs.csv](starting_configs.csv) contains 200 independent uniform samples
+from the starting-state bounds above. Positions and linear velocities use world
+coordinates. Angles and angular rates use radians and radians per second. Recover
+yaw in radians with atan2(sin_yaw, cos_yaw). Initial drone body rates p, q, and r
+are zero, matching the default simulator reset. Each row specifies the state
+before a controller applies its first command.
