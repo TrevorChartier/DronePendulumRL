@@ -179,6 +179,35 @@ def _default_weights():
     return np.diag(1.0 / dev**2), np.diag([1.0, 3.0, 3.0, 3.0]), np.diag([1.0, 1.0, 1.0, 1.0])
 
 
+def hinge_axis(model: mujoco.MjModel) -> np.ndarray:
+    """Unit hinge axis of joint1 in the drone body frame (world frame at level hover)."""
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    a = data.xaxis[model.joint("joint1").id].copy()
+    return a / np.linalg.norm(a)
+
+
+def _damping_weights(axis: np.ndarray):
+    """Weights for swing damping: penalize ABSOLUTE link angles, looser position.
+
+    The absolute angle of link 1 about the hinge is (axis . theta) + q1, and of link 2
+    that plus q2. Penalizing these (as the planar LQR does) makes the controller use
+    the drone's motion to damp the swing; a 5 cm / 0.1 rad budget settles a 3 N push
+    on the original model in ~2.6 s, at ~3x the tracking error of the default weights.
+    """
+    W = np.eye(NX)
+    W[6, 3:6] = axis
+    W[7, 3:6] = axis
+    W[7, 6] = 1.0
+    W[14, 11:14] = axis
+    W[15, 11:14] = axis
+    W[15, 14] = 1.0
+    dev = np.array([0.05, 0.05, 0.05, 0.3, 0.3, 0.3, 0.1, 0.1,
+                    0.2, 0.2, 0.2, 2.0, 2.0, 2.0, 0.5, 0.5])
+    _, R, S = _default_weights()
+    return W.T @ np.diag(1.0 / dev**2) @ W, R, S
+
+
 def _default_blocks(N: int) -> list[int]:
     """[1, 1, 1, 1, 2, 2, 4, 4, 8, 8, ...], the last block trimmed to fill N exactly."""
     blocks, size, k = [], 1, 0
@@ -201,7 +230,9 @@ class LinearMPC3D(Controller):
 
     def __init__(self, env, trajectory: Trajectory | None = None, horizon: int = 40,
                  Q=None, R=None, S=None, disturbance_gain: float = 0.1,
-                 use_reference_attitude: bool = True, move_blocks=None):
+                 use_reference_attitude: bool = True, move_blocks=None,
+                 estimate_pendulum: bool = False, estimator_kwargs: dict | None = None,
+                 objective: str = "tracking"):
         """
         env : DronePendulumEnv (its simulator is used to linearize, then restored).
         horizon : steps N (default 40 = 0.8 s at 50 Hz, longer than the slowest
@@ -216,6 +247,16 @@ class LinearMPC3D(Controller):
             (must sum to horizon). Default: the first 4 steps free, then blocks of
             2, 4 and 8 steps, i.e. 44 decision variables instead of 160 for N = 40.
             Pass [1] * horizon for a fully free input sequence.
+        estimate_pendulum : if True, never read the joint angles or rates from the
+            observation (they are not measured on the real drone). A Kalman filter
+            (estimator_3d.PendulumKalmanFilter) estimates them, and a disturbance, from
+            the drone's pose, velocity and body rates; its disturbance estimate replaces
+            disturbance_gain's.
+        estimator_kwargs : passed to PendulumKalmanFilter (noise std devs).
+        objective : default weights when Q/R/S are not given. "tracking" (Bryson on
+            relative joint angles, 2 cm position) tracks tightly but barely damps a
+            large swing on the original model; "damping" (absolute link angles, 5 cm
+            position, see _damping_weights) damps pushes quickly and tracks ~3x looser.
         """
         u = env.unwrapped
         self.dt = u.control_dt
@@ -230,7 +271,12 @@ class LinearMPC3D(Controller):
         self.disturbance_gain = float(disturbance_gain)
         self.use_reference_attitude = use_reference_attitude
 
-        Qd, Rd, Sd = _default_weights()
+        if objective == "tracking":
+            Qd, Rd, Sd = _default_weights()
+        elif objective == "damping":
+            Qd, Rd, Sd = _damping_weights(hinge_axis(u.simulator.model))
+        else:
+            raise ValueError(f"objective must be 'tracking' or 'damping', not {objective!r}")
         self.Q = np.asarray(Q if Q is not None else Qd, dtype=float)
         self.R = np.asarray(R if R is not None else Rd, dtype=float)
         self.S = np.asarray(S if S is not None else Sd, dtype=float)
@@ -238,6 +284,11 @@ class LinearMPC3D(Controller):
         self.u_eq = np.zeros(NU)  # a = 0 is hover thrust in this env
         self.A, self.B, self.c = linearize_3d(env, self.u_eq)
         self.P = solve_dare(self.A, self.B, self.Q, self.R)
+        self.estimator = None
+        if estimate_pendulum:
+            from drone_pendulum.controllers.estimator_3d import PendulumKalmanFilter
+            self.estimator = PendulumKalmanFilter(self.A, self.B, self.c, self.u_eq,
+                                                  **(estimator_kwargs or {}))
         self._build()
         self.reset()
 
@@ -285,6 +336,9 @@ class LinearMPC3D(Controller):
         self.d_hat = np.zeros(NX)
         self._x_pred = None
         self._u_prev = self.u_eq.copy()
+        self._first = True
+        if self.estimator is not None:
+            self.estimator.reset()
         self.last_debug: dict = {}
 
     # -------------------------------------------------------------- reference
@@ -308,14 +362,21 @@ class LinearMPC3D(Controller):
 
     # ------------------------------------------------------------------- act
     def act(self, obs, info=None):
-        x = state_from_obs(obs)
-
-        # offset-free disturbance estimate from the last one-step prediction error
-        if self._x_pred is not None and self.disturbance_gain > 0:
-            err = x - self._x_pred
-            err[P_] = 0.0; err[TH] = 0.0; err[Q_] = 0.0   # attribute it to the rates only
-            # x_pred already contains d_hat, so this integrates the residual error
-            self.d_hat = np.clip(self.d_hat + self.disturbance_gain * err, -0.2, 0.2)
+        if self.estimator is not None:
+            # drone-only measurements; joint states and disturbance from the filter
+            from drone_pendulum.controllers.estimator_3d import measurement_from_obs
+            x = self.estimator.update(measurement_from_obs(obs),
+                                      None if self._first else self._u_prev)
+            self.d_hat = self.estimator.d_hat
+        else:
+            x = state_from_obs(obs)
+            # offset-free disturbance estimate from the last one-step prediction error
+            if self._x_pred is not None and self.disturbance_gain > 0:
+                err = x - self._x_pred
+                err[P_] = 0.0; err[TH] = 0.0; err[Q_] = 0.0   # attribute it to the rates only
+                # x_pred already contains d_hat, so this integrates the residual error
+                self.d_hat = np.clip(self.d_hat + self.disturbance_gain * err, -0.2, 0.2)
+        self._first = False
         w = self.c + self.d_hat
 
         Xr, Ur = self._reference(self.t)
