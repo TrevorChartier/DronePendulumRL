@@ -108,6 +108,43 @@ the torque the desired rate response needs (`--no-rate-comp` shows the failure w
 it). On hardware, the flight controller's own rate loop replaces this P loop: turn the
 compensation off, or set `rate_loop_gain` / `k_rate` to match it.
 
+## Linear MPC (3D)
+
+`controllers/mpc_3d.py` (`LinearMPC3D`) is a payload-aware tracking controller for the 3D
+env. Unlike the geometric tracker, its prediction model includes the pendulum, and it
+previews the reference over the horizon.
+
+- **Model:** 16 states (position, attitude rotation vector, joint angles, and their
+  rates) and the env's 4 normalized actions. `linearize_3d` builds it by finite
+  differences of one control step through the env's own simulator about hover,
+  including the inner rate loop.
+- **Problem:** quadratic tracking cost with an LQR terminal cost, a penalty on input
+  changes, and the hard action limits [-1, 1]. Horizon 40 steps (0.8 s), with move
+  blocking down to 11 input blocks.
+- **Solver:** condensed QP. The unconstrained optimum is used when it is feasible;
+  otherwise `scipy.optimize.lsq_linear` (BVLS) solves it exactly. About 3–6 ms per
+  step, 15 ms worst case with constraints active.
+- **Reference:** position and velocity from the trajectory; attitude and rates from
+  differential flatness; zero joint angles (the payload hangs along the thrust axis).
+- **Offsets:** a disturbance estimate on the rate states removes steady offsets.
+
+```bash
+python scripts/run_tracking.py --model 3d --traj figure8 --controller mpc
+```
+
+RMS tracking error on 12 s runs, default trajectories (`make_trajectory` defaults):
+
+| | Geometric (orig / CAD) | MPC (orig / CAD) |
+| --- | --- | --- |
+| Circle | 0.64 / 1.30 cm | 0.28 / 0.09 cm |
+| Figure-8 | 0.58 / 0.97 cm | 0.46 / 0.05 cm |
+| Waypoints | 0.76 / 0.84 cm | 0.58 / 0.08 cm |
+
+The MPC also roughly halves the payload swing. On a 2 s lap of a 0.5 m circle the action
+limits bind: the MPC holds 13 cm RMS on the original model, while the geometric tracker
+drifts to 60 cm. The model is linearized at hover with yaw near zero, so it is only
+accurate up to about 20–25° of tilt.
+
 ## Hardware CAD models
 
 `drone_pendulum_cad.xml` (3D) and `drone_pendulum_2d_cad.xml` (planar) are built from the

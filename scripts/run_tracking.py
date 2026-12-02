@@ -7,6 +7,7 @@ Examples (from the repo root):
     python scripts/run_tracking.py --model 3d --traj waypoints --video wp.mp4
     python scripts/run_tracking.py --model 3d --traj circle --no-rate-comp       # fails: see below
     python scripts/run_tracking.py --model 3d --traj figure8 --cad               # hardware CAD model
+    python scripts/run_tracking.py --model 3d --traj figure8 --controller mpc    # linear MPC
 
 Trajectories: hover, circle, figure8, waypoints. Planar shapes are drawn in the y-z
 plane, 3D shapes in the x-y plane. Positions are relative to the spawn point.
@@ -58,9 +59,13 @@ def make_env_and_controller(args):
         steps = int(round(args.seconds / env.unwrapped.control_dt))
         env.close()
         env = gym.make(ENV_ID, model_path=path, render_mode=render_mode, episode_limit=steps)
-        ctrl = TrackingController3D(env, traj, use_feedforward=not args.no_ff,
-                                    compensate_rate_loop=not args.no_rate_comp,
-                                    ki=(1.0, 1.0, 3.0) if args.cad else (0.0, 0.0, 0.0))
+        if args.controller == "mpc":
+            from drone_pendulum.controllers.mpc_3d import LinearMPC3D
+            ctrl = LinearMPC3D(env, traj, horizon=args.horizon)
+        else:
+            ctrl = TrackingController3D(env, traj, use_feedforward=not args.no_ff,
+                                        compensate_rate_loop=not args.no_rate_comp,
+                                        ki=(1.0, 1.0, 3.0) if args.cad else (0.0, 0.0, 0.0))
     return env, ctrl, traj
 
 
@@ -104,11 +109,16 @@ def main():
                    help="3D only: disable the inertia-aware rate-loop compensation")
     p.add_argument("--cad", action="store_true",
                    help="use the hardware CAD models (and integral action)")
+    p.add_argument("--controller", choices=["geometric", "mpc"], default="geometric",
+                   help="3D only: geometric tracker (tracking_3d) or linear MPC (mpc_3d)")
+    p.add_argument("--horizon", type=int, default=40, help="MPC horizon in control steps")
     p.add_argument("--plot-file", help="save the plot instead of opening a window")
     p.add_argument("--no-plot", action="store_true")
     p.add_argument("--video", help="save an MP4 of the run")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
+    if args.controller == "mpc" and args.model != "3d":
+        p.error("--controller mpc is only implemented for --model 3d")
 
     env, ctrl, traj = make_env_and_controller(args)
     writer = None
@@ -184,6 +194,7 @@ def main():
     for ax in fig.axes:
         ax.grid(True, alpha=0.3)
     fig.suptitle(f"{args.model} tracking: {args.traj}"
+                 f"{' (MPC)' if args.controller == 'mpc' else ''}"
                  f"{' (no feedforward)' if args.no_ff else ''}")
     fig.tight_layout()
     if args.plot_file:
