@@ -8,6 +8,8 @@ Examples (from the repo root):
     python scripts/run_tracking.py --model 3d --traj circle --no-rate-comp       # fails: see below
     python scripts/run_tracking.py --model 3d --traj figure8 --cad               # hardware CAD model
     python scripts/run_tracking.py --model 3d --traj figure8 --controller mpc    # linear MPC
+    python scripts/run_tracking.py --model 3d --traj hover --controller mpc --objective damping \
+        --estimate --sensor-noise 1 --cad     # deployable setup: no link-angle sensors
 
 Trajectories: hover, circle, figure8, waypoints. Planar shapes are drawn in the y-z
 plane, 3D shapes in the x-y plane. Positions are relative to the spawn point.
@@ -61,7 +63,8 @@ def make_env_and_controller(args):
         env = gym.make(ENV_ID, model_path=path, render_mode=render_mode, episode_limit=steps)
         if args.controller == "mpc":
             from drone_pendulum.controllers.mpc_3d import LinearMPC3D
-            ctrl = LinearMPC3D(env, traj, horizon=args.horizon)
+            ctrl = LinearMPC3D(env, traj, horizon=args.horizon, objective=args.objective,
+                               estimate_pendulum=args.estimate)
         else:
             ctrl = TrackingController3D(env, traj, use_feedforward=not args.no_ff,
                                         compensate_rate_loop=not args.no_rate_comp,
@@ -112,6 +115,14 @@ def main():
     p.add_argument("--controller", choices=["geometric", "mpc"], default="geometric",
                    help="3D only: geometric tracker (tracking_3d) or linear MPC (mpc_3d)")
     p.add_argument("--horizon", type=int, default=40, help="MPC horizon in control steps")
+    p.add_argument("--objective", choices=["tracking", "damping"], default="tracking",
+                   help="MPC weights: tight tracking, or swing damping (absolute link angles)")
+    p.add_argument("--estimate", action="store_true",
+                   help="MPC: estimate the link angles with a Kalman filter from drone-only "
+                        "measurements instead of reading them (as on the real drone)")
+    p.add_argument("--sensor-noise", type=float, default=0.0,
+                   help="add mocap/IMU noise to the drone measurements, times this scale "
+                        "(1 = 1 mm, 0.3 deg, 1 cm/s, 0.6 deg/s)")
     p.add_argument("--plot-file", help="save the plot instead of opening a window")
     p.add_argument("--no-plot", action="store_true")
     p.add_argument("--video", help="save an MP4 of the run")
@@ -119,6 +130,10 @@ def main():
     args = p.parse_args()
     if args.controller == "mpc" and args.model != "3d":
         p.error("--controller mpc is only implemented for --model 3d")
+    if args.estimate and args.controller != "mpc":
+        p.error("--estimate needs --controller mpc (the geometric tracker never uses link angles)")
+    if args.sensor_noise and args.model != "3d":
+        p.error("--sensor-noise is only implemented for --model 3d")
 
     env, ctrl, traj = make_env_and_controller(args)
     writer = None
@@ -130,9 +145,14 @@ def main():
     obs, info = env.reset(seed=args.seed)
     ctrl.reset()
     terminated = truncated = False
+    rng = np.random.default_rng(args.seed + 1)
+    if args.sensor_noise:
+        from drone_pendulum.controllers.estimator_3d import add_sensor_noise
     try:
         while not (terminated or truncated):
-            u = ctrl.act(obs, info)
+            seen = (add_sensor_noise(obs, rng, args.sensor_noise)
+                    if args.sensor_noise else obs)
+            u = ctrl.act(seen, info)
             obs, _, terminated, truncated, info = env.step(u)
             ts.append(ctrl.t)
             pos.append(drone_position(env, obs, args.model))

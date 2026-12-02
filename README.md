@@ -145,6 +145,56 @@ limits bind: the MPC holds 13 cm RMS on the original model, while the geometric 
 drifts to 60 cm. The model is linearized at hover with yaw near zero, so it is only
 accurate up to about 20–25° of tilt.
 
+### Running without link-angle sensors (deployment)
+
+The real drone measures its own pose, velocity (motion capture) and body rates (gyro),
+but not the link angles. Which controllers need them:
+
+| Controller | Needs link angles? |
+| --- | --- |
+| Geometric trackers (`tracking_2d.py`, `tracking_3d.py`) | no |
+| LQR (`lqr_2d.py`), linear MPC (`mpc_3d.py`) | yes, unless the MPC uses the filter below |
+| PPO policies (`hover_env`, `ppo_3d`) | yes (joint sin/cos and rates in the observation) |
+
+`controllers/estimator_3d.py` (`PendulumKalmanFilter`) estimates the joint angles and
+rates from the drone measurements alone. The swing pushes back on the drone, so the
+joint states are observable through the model. It uses the MPC's 16-state linear model
+plus a 6-dim disturbance on the velocity and rate states, which absorbs steady model
+errors, and a steady-state gain. `LinearMPC3D(..., estimate_pendulum=True)` runs the MPC
+on it and never reads the joint observations.
+
+The MPC also has two weight presets: `objective="tracking"` (default) and
+`objective="damping"`. The damping preset penalizes absolute link angles, as the planar
+LQR does. With the tracking preset the original model barely damps a large swing.
+
+```bash
+python scripts/run_tracking.py --model 3d --traj hover --controller mpc \
+    --objective damping --estimate --sensor-noise 1
+```
+
+`--sensor-noise 1` adds mocap/IMU-like noise: 1 mm, 0.3°, 1 cm/s and 0.6°/s.
+
+Results on 10 s runs, with that sensor noise:
+
+| | Original | CAD |
+| --- | --- | --- |
+| Joint-angle estimate error, tracking | 0.4° | 0.5° |
+| Circle RMS, MPC on estimate vs. true joint states | 0.46 vs. 0.35 cm | 0.27 vs. 0.09 cm |
+| Push recovery, MPC (damping) on estimate: settle / residual | 7.2 s / 2.1° | 1.9 s / 1.0° |
+| Push recovery, geometric tracker: settle / residual | 7.8 s / 4.3° | 2.6 s / 0.1° |
+
+The pushes are 3 N (original) and 1 N (CAD) on the lower mass, along the swing
+direction. Settling means both joints stay within 2°. Without noise, the MPC on the
+estimate settles the original model in 3.3 s with no residual swing.
+
+Limits:
+- A force on the payload itself, such as a push, is invisible to the filter until it
+  moves the drone. The estimate is 12–14° off for about a second after a push.
+- Sensor noise leaves 1–2° of jitter in hover.
+- The estimate is only as good as the model. Identify the real rate loop and thrust map
+  first; the CAD payload is light, so its swing shows up in the drone's motion about
+  10× more weakly than on the original model.
+
 ## Hardware CAD models
 
 `drone_pendulum_cad.xml` (3D) and `drone_pendulum_2d_cad.xml` (planar) are built from the
