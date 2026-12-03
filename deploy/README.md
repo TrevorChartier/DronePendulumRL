@@ -89,7 +89,7 @@ parser follows the protocol layout but has only seen synthetic packets.
 ```bash
 python3 -m deploy.run check-mocap --config deploy/cage.json       # see the rigid body
 python3 -m deploy.run check-px4   --config deploy/cage.json       # heartbeat, attitude, gyro
-python3 -m deploy.run record --config deploy/cage.json [--forward-mocap]   # manual flight log
+python3 -m deploy.run record --config deploy/cage.json   # manual flight log (forwards mocap)
 python3 -m deploy.run run --config deploy/cage.json --dry-run --engage-now   # props off, disarmed
 python3 -m deploy.run run --config deploy/cage.json --send        # props off, then tethered
 ```
@@ -113,12 +113,15 @@ python3 -m deploy.run run --config deploy/cage.json --send        # props off, t
 Logs: one CSV per run in `log_dir` (default `runs/deploy/`). It records every input and
 output at 50 Hz.
 
-## Mocap into PX4's estimator (`--forward-mocap`)
+## Mocap into PX4's estimator (on by default)
 
-The cage has no VIO, so PX4's EKF2 has no position source of its own. With
-`--forward-mocap` (on `record` or `run`), each fresh, tracked mocap pose is sent to
-PX4 as `VISION_POSITION_ESTIMATE` at `px4.forward_hz` (default 50 Hz). This is what
-MAVROS `vision_pose` does.
+The cage has no VIO, so PX4's EKF2 has no position source of its own. `record` and
+`run` therefore send each fresh, tracked mocap pose to PX4 as
+`VISION_POSITION_ESTIMATE` at `px4.forward_hz` (default 50 Hz). This is what MAVROS
+`vision_pose` does. Turn it off with `--no-forward-mocap` or `"forward_mocap": false`.
+- **Why it's on by default:** it's what lets PX4's position mode, and a controlled Land
+  on RC loss (`NAV_RCL_ACT = 3`, at `MPC_LAND_SPEED = 0.2 m/s`), work at all. Without
+  it, PX4 can only do an uncontrolled Descend.
 - **Frame:** NED, with North = Motive +X, so heading 0 means nose along +X.
 - **Noise:** covariance is marked unknown, so EKF2 uses its `EKF2_EVP_NOISE` and
   `EKF2_EVA_NOISE` parameters.
@@ -129,9 +132,9 @@ MAVROS `vision_pose` does.
 Before relying on it:
 - **PX4's estimator setup:** on this drone EKF2 already expects external vision
   (`EKF2_EV_CTRL = 15`, `EKF2_HGT_REF = 3`).
-- **No second vision source:** `voxl-vision-hub` has `en_vio: true` and
-  `voxl-open-vins-server` is running. If that VIO starts publishing, it would feed EKF2
-  alongside mocap, so turn it off for cage flights.
+- **No second vision source:** on this drone `voxl-vision-hub`'s `en_vio` is now
+  `false` (it was `true`, and was sending VIO odometry to PX4), so mocap is EKF2's only
+  vision input. Keep it off for cage flights.
 - **Delay:** tune `EKF2_EV_DELAY` by comparing PX4's and mocap's attitude.
 
 ## Not done yet

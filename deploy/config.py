@@ -28,7 +28,8 @@ DEFAULTS = {
         "expect_component": 1,            # ... and component id (autopilot)
         "telemetry_hz": 100.0,
         "heartbeat_timeout_s": 1.0,
-        "forward_hz": 50.0,               # mocap -> EKF2 rate when --forward-mocap is given
+        "forward_mocap": True,            # send mocap to PX4's EKF2 (its only position source)
+        "forward_hz": 50.0,               # mocap -> EKF2 rate
     },
     "vehicle": {
         "mass_kg": None,                  # weighed, with the payload attached

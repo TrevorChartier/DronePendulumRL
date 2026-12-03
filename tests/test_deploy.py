@@ -233,6 +233,16 @@ def test_world_to_ned_pose():
     np.testing.assert_allclose(rpy, [0, b, 0], atol=1e-12)
 
 
+def test_mocap_forwarding_is_on_by_default():
+    import argparse
+    from deploy.run import _forwarding
+    cfg = C.load()
+    assert _forwarding(cfg, argparse.Namespace(no_forward_mocap=False, forward_mocap=False))
+    assert not _forwarding(cfg, argparse.Namespace(no_forward_mocap=True, forward_mocap=False))
+    off = C.load(overrides={"px4": {"forward_mocap": False}})
+    assert not _forwarding(off, argparse.Namespace(no_forward_mocap=False, forward_mocap=False))
+
+
 def test_mocap_forwarder_rate_limit_and_staleness():
     from deploy.run import MocapForwarder
 

@@ -2,16 +2,18 @@
 
     python3 -m deploy.run check-mocap --config deploy/cage.json
     python3 -m deploy.run check-px4   --config deploy/cage.json
-    python3 -m deploy.run record --config deploy/cage.json [--forward-mocap]
+    python3 -m deploy.run record --config deploy/cage.json
     python3 -m deploy.run run --config deploy/cage.json --dry-run --engage-now
-    python3 -m deploy.run run --config deploy/cage.json --send [--forward-mocap]
+    python3 -m deploy.run run --config deploy/cage.json --send
 
 check-mocap  print the rigid bodies Motive is streaming, with rate and pose
 check-px4    print PX4's heartbeat (armed, OFFBOARD), attitude and gyro rates
 record       log mocap + PX4 telemetry at 100 Hz while the pilot flies manually; sends
              no setpoints (for the offline check of the controller on real data)
---forward-mocap  also send the mocap pose to PX4's EKF2 as VISION_POSITION_ESTIMATE,
-             so PX4's own position mode has a position source (no VIO in the cage)
+Mocap forwarding: record and run also send each mocap pose to PX4's EKF2 as
+             VISION_POSITION_ESTIMATE (on by default: with no VIO it is PX4's only
+             position source, needed for position mode and for Land on RC loss).
+             --no-forward-mocap turns it off (or px4.forward_mocap: false).
 run          the control loop. --dry-run computes and logs commands but never sends
              them (add --engage-now to run the controller without PX4 in OFFBOARD).
              --send streams setpoints to PX4; the pilot engages with the RC OFFBOARD
@@ -50,6 +52,13 @@ class MocapForwarder(object):
         return True
 
 
+def _forwarding(cfg, args):
+    """Mocap -> EKF2 forwarding: on by default, off with --no-forward-mocap."""
+    if getattr(args, "no_forward_mocap", False):
+        return False
+    return bool(cfg["px4"].get("forward_mocap", True)) or bool(getattr(args, "forward_mocap", False))
+
+
 def _make_mocap(cfg):
     from deploy.natnet import NatNetClient
     m = cfg["mocap"]
@@ -74,7 +83,7 @@ def record(cfg, args):
     mocap = _make_mocap(cfg)
     link = None if args.no_px4 else _make_link(cfg)
     fwd = MocapForwarder(link, cfg["px4"]["forward_hz"], cfg["safety"]["mocap_timeout_s"]) \
-        if args.forward_mocap and link else None
+        if _forwarding(cfg, args) and link else None
     os.makedirs(cfg["log_dir"], exist_ok=True)
     path = os.path.join(cfg["log_dir"], time.strftime("record_%Y%m%d_%H%M%S.csv"))
     fields = (["t", "mocap_frame", "mocap_age", "valid", "x", "y", "z", "qw", "qx", "qy", "qz",
@@ -316,7 +325,8 @@ def run(cfg, args):
             link.close(); mocap.stop()
             return 2
     fwd = (MocapForwarder(link, p["forward_hz"], cfg["safety"]["mocap_timeout_s"])
-           if args.forward_mocap and link else None)
+           if _forwarding(cfg, args) and link else None)
+    print("mocap forwarding to PX4's EKF2: %s" % ("ON" if fwd else "OFF"))
 
     os.makedirs(cfg["log_dir"], exist_ok=True)
     log_path = os.path.join(cfg["log_dir"], time.strftime("deploy_%Y%m%d_%H%M%S.csv"))
@@ -413,8 +423,9 @@ def main(argv=None):
                     help="dry run only: run the controller as if engaged")
     ap.add_argument("--no-px4", action="store_true", help="dry run without a PX4 connection")
     ap.add_argument("--duration", type=float, default=0.0, help="stop after this many seconds (0 = until Ctrl+C)")
-    ap.add_argument("--forward-mocap", action="store_true",
-                    help="also send the mocap pose to PX4's EKF2 (VISION_POSITION_ESTIMATE)")
+    ap.add_argument("--no-forward-mocap", action="store_true",
+                    help="don't send the mocap pose to PX4's EKF2 (on by default)")
+    ap.add_argument("--forward-mocap", action="store_true", help=argparse.SUPPRESS)  # old flag
     args = ap.parse_args(argv)
     cfg = C.load(args.config)
     if args.engage_now and args.send:
