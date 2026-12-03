@@ -1,0 +1,282 @@
+{
+  "commit": "e96d10f539d41891bc0741d3393b4bd651f76f9d",
+  "duration_s": 8.0,
+  "tuning_seeds": [
+    50001,
+    50002,
+    50003,
+    50004,
+    50005,
+    50006,
+    50007,
+    50008,
+    50009,
+    50010,
+    50011,
+    50012
+  ],
+  "checkpoints": {
+    "simple": {
+      "path": "models/SimpleModel/runs/prefixes/best.pt",
+      "sha256": "23cd1c1b10b19246aba9236630863108e44cba224c18b236e3b3a216aaa3dba9"
+    },
+    "advanced": {
+      "path": "models/AdvancedModel/runs/prefixes/best.pt",
+      "sha256": "b352d5ab2ac7738f303e2bd940e23999fd99261ace858e51a06ef3f4d665e781"
+    },
+    "advanced2": {
+      "path": "models/AdvancedModel2/runs/prefixes/best.pt",
+      "sha256": "86c522975e059e97b85971cf17818bdf50e0cdfc261534a3660d394108a0c55f"
+    },
+    "advanced3": {
+      "path": "models/AdvancedModel3/runs/prefixes/best.pt",
+      "sha256": "307e01ab710ea48b968f500693ca3970745cd7123675f24a71cc0019f0d96732"
+    }
+  },
+  "results": {
+    "simple": {
+      "variant": "h30_energy_mid_s2_u15",
+      "config": {
+        "samples": 96,
+        "horizon": 30,
+        "gamma": 0.98,
+        "q": [
+          8.0,
+          8.0,
+          0.0,
+          2.0,
+          2.0,
+          4.0,
+          0.2,
+          0.2,
+          0.1,
+          4.0,
+          2.0,
+          0.04,
+          0.02
+        ],
+        "r": [
+          0.04,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "t": [
+          0.08,
+          0.04,
+          0.04,
+          0.04
+        ],
+        "u": [
+          90.0,
+          90.0,
+          37.5
+        ],
+        "energy_weight": 40.0,
+        "acceleration_weight": 1.0,
+        "iterations": 4,
+        "noise": 0.3,
+        "elite_fraction": 0.12,
+        "temperature": 1.0,
+        "execution": 1
+      },
+      "metrics": {
+        "cases": 200,
+        "settled": 200,
+        "penalized_mean_s": 1.2976200000000009,
+        "mean_settled_s": 1.2976200000000009,
+        "median_settled_s": 1.3030000000000008,
+        "capped_first_entry_s": 1.2180900000000014,
+        "entered": 200,
+        "mean_first_entry_s": 1.2180900000000008,
+        "median_first_entry_s": 1.1700000000000008,
+        "contacts": 0,
+        "invalid": 0,
+        "median_closest_ratio": 0.03303123238517537
+      }
+    },
+    "advanced": {
+      "variant": "h25_stiff_sm_s2_u15",
+      "config": {
+        "samples": 96,
+        "horizon": 25,
+        "gamma": 0.98,
+        "q": [
+          16.0,
+          16.0,
+          0.0,
+          4.0,
+          4.0,
+          8.0,
+          0.5,
+          0.5,
+          0.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "r": [
+          0.04,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "t": [
+          0.15,
+          0.08,
+          0.08,
+          0.08
+        ],
+        "u": [
+          180.0,
+          180.0,
+          67.5
+        ],
+        "energy_weight": 0.0,
+        "acceleration_weight": 1.0,
+        "iterations": 4,
+        "noise": 0.3,
+        "elite_fraction": 0.12,
+        "temperature": 1.0,
+        "execution": 1
+      },
+      "metrics": {
+        "cases": 200,
+        "settled": 200,
+        "penalized_mean_s": 2.564139999999925,
+        "mean_settled_s": 2.564139999999925,
+        "median_settled_s": 2.445999999999952,
+        "capped_first_entry_s": 1.4237499999999974,
+        "entered": 200,
+        "mean_first_entry_s": 1.4237499999999974,
+        "median_first_entry_s": 1.3230000000000008,
+        "contacts": 0,
+        "invalid": 0,
+        "median_closest_ratio": 0.1306237060479425
+      }
+    },
+    "advanced2": {
+      "variant": "h25_light_pend_s2_smooth",
+      "config": {
+        "samples": 96,
+        "horizon": 25,
+        "gamma": 0.99,
+        "q": [
+          10.0,
+          10.0,
+          0.0,
+          2.5,
+          2.5,
+          5.0,
+          0.25,
+          0.25,
+          0.1,
+          2.0,
+          1.0,
+          0.02,
+          0.01
+        ],
+        "r": [
+          0.04,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "t": [
+          0.16,
+          0.08,
+          0.08,
+          0.08
+        ],
+        "u": [
+          75.0,
+          75.0,
+          30.0
+        ],
+        "energy_weight": 0.0,
+        "acceleration_weight": 1.0,
+        "iterations": 4,
+        "noise": 0.3,
+        "elite_fraction": 0.12,
+        "temperature": 1.0,
+        "execution": 1
+      },
+      "metrics": {
+        "cases": 200,
+        "settled": 200,
+        "penalized_mean_s": 2.1883499999999647,
+        "mean_settled_s": 2.1883499999999647,
+        "median_settled_s": 2.1329999999999867,
+        "capped_first_entry_s": 1.5395099999999942,
+        "entered": 200,
+        "mean_first_entry_s": 1.5395099999999937,
+        "median_first_entry_s": 1.439000000000001,
+        "contacts": 0,
+        "invalid": 0,
+        "median_closest_ratio": 0.11266532607110276
+      }
+    },
+    "advanced3": {
+      "variant": "h20_e_100_s2_u15",
+      "config": {
+        "samples": 96,
+        "horizon": 20,
+        "gamma": 0.98,
+        "q": [
+          10.0,
+          10.0,
+          0.0,
+          2.5,
+          2.5,
+          5.0,
+          0.25,
+          0.25,
+          0.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "r": [
+          0.04,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "t": [
+          0.08,
+          0.04,
+          0.04,
+          0.04
+        ],
+        "u": [
+          112.5,
+          112.5,
+          45.0
+        ],
+        "energy_weight": 100.0,
+        "acceleration_weight": 1.0,
+        "iterations": 4,
+        "noise": 0.3,
+        "elite_fraction": 0.12,
+        "temperature": 1.0,
+        "execution": 1
+      },
+      "metrics": {
+        "cases": 200,
+        "settled": 200,
+        "penalized_mean_s": 1.8944299999999834,
+        "mean_settled_s": 1.8944299999999834,
+        "median_settled_s": 1.8370000000000015,
+        "capped_first_entry_s": 1.5348399999999864,
+        "entered": 200,
+        "mean_first_entry_s": 1.5348399999999878,
+        "median_first_entry_s": 1.310000000000001,
+        "contacts": 0,
+        "invalid": 0,
+        "median_closest_ratio": 0.05034409563069164
+      }
+    }
+  }
+}

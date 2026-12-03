@@ -168,6 +168,8 @@ def evaluate(model, data, drone_size, horizon=10, energy_transform="none"):
         ("age0", ages == 0),
         ("age_ge1", ages >= 1),
         ("age_ge2", ages >= 2),
+        ("age_ge5", ages >= 5),
+        ("age_ge10", ages >= 10),
     ):
         if mask.any():
             err = e_pred[mask] - e_true[mask]
@@ -311,11 +313,12 @@ def fit_model(
                 best_weights = {name: val_t.detach().cpu().clone() for name, val_t in model.state_dict().items()}
                 best_val = per_step
                 best_strat = strat
-            if verbose and (epoch == 1 or epoch % 25 == 0 or epoch == epochs):
+            if verbose and (epoch == 1 or epoch % 20 == 0 or epoch == epochs):
+                e5 = strat["age_ge5"]["rmse_j"] if "age_ge5" in strat else strat["age_ge1"]["rmse_j"]
                 print(
                     f"  [k={k} {trial.name} λE={energy_loss_weight:g} tf={energy_transform}] "
                     f"ep {epoch:3d}: score={score:.4f} | drone1={per_step[0]['drone_normalized_rmse']:.4f} "
-                    f"| E1={per_step[0]['rmse'][-1]:.5f}J (age>=1: {strat['age_ge1']['rmse_j']:.5f}J)",
+                    f"| E1={per_step[0]['rmse'][-1]:.5f}J (age>=5: {e5:.5f}J)",
                     flush=True,
                 )
 

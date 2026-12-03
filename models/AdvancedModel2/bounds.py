@@ -9,12 +9,16 @@ from models.SimpleModel.state_bounds import (
 )
 
 # cos(yaw), sin(yaw) encode an unrestricted orientation.
+# Pendulum joint rates naturally reach 8-18 rad/s for a 100 mm / 75 mm CAD pendulum
+# released within the starting angle bounds, so cap them at 20 rad/s (matching
+# DronePendulumEnv.max_angular_velocity) rather than 2x the reset rate bound.
+MAX_JOINT_RATE_RAD_S = 20.0
 STATE_LIMITS = np.array([
     *[2 * np.deg2rad(max(map(abs, ROLL_PITCH_BOUNDS_DEG)))] * 2, 1, 1,
     *[2 * max(map(abs, LINEAR_VELOCITY_BOUNDS_M_S))] * 3,
     *[2 * np.deg2rad(max(map(abs, BODY_RATE_BOUNDS_DEG_S)))] * 3,
     *np.deg2rad(2 * np.maximum(np.abs(JOINT_ANGLE_LOWER_DEG), JOINT_ANGLE_UPPER_DEG)),
-    *[2 * np.deg2rad(max(map(abs, JOINT_RATE_BOUNDS_DEG_S)))] * 2,
+    MAX_JOINT_RATE_RAD_S, MAX_JOINT_RATE_RAD_S,
 ], dtype=np.float32)
 XY_LIMIT = 2 * max(map(abs, INITIAL_XY_BOUNDS_M))
 

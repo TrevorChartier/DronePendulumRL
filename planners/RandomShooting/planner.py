@@ -10,6 +10,7 @@ import torch
 from planners.pendulum_energy import swing_energy
 from models.AdvancedModel.train import predict_next as predict_advanced
 from models.AdvancedModel2.train import predict_next as predict_advanced2
+from models.AdvancedModel3.train import predict_next as predict_advanced3
 from models.SimpleModel.state_bounds import DRONE_STATE_SIZE, FULL_STATE_SIZE
 from models.SimpleModel.train import DynamicsMLP, Trial
 
@@ -18,6 +19,7 @@ MODEL_PATHS = {
     "simple": Path("models/SimpleModel/runs/sweep/best.pt"),
     "advanced": Path("models/AdvancedModel/runs/sweep/best.pt"),
     "advanced2": Path("models/AdvancedModel2/runs/tuning/best.pt"),
+    "advanced3": Path("models/AdvancedModel3/runs/prefixes/best.pt"),
 }
 for name, previous in MODEL_PATHS.copy().items():
     prefix_checkpoint = previous.parent.parent / "prefixes" / "best.pt"
@@ -112,6 +114,8 @@ class Predictor:
             self.input_size = FULL_STATE_SIZE if name == "simple" else DRONE_STATE_SIZE
         self.output_size = len(saved["state_names"])
         self.name = name
+        self.predicts_energy = (name == "advanced3")
+        self.energy_transform = saved.get("energy_transform", "none")
         action_size = len(saved["action_names"])
         context_size = (self.k - 1) * self.input_size + self.k * action_size
         output_size = len(saved.get("encoded_state_names", saved["state_names"]))
@@ -150,6 +154,8 @@ class Predictor:
         """
         if self.name == "simple":
             return self.model.predict(states[:, -1], actions[:, -1])
+        if self.name == "advanced3":
+            return predict_advanced3(self.model, states, actions, self.energy_transform)
         predict = predict_advanced if self.name == "advanced" else predict_advanced2
         return predict(self.model, states, actions)
 
@@ -159,7 +165,7 @@ def state_errors(states):
 
     Parameters
     ----------
-    states : torch.Tensor, shape (..., 10) or (..., 14)
+    states : torch.Tensor, shape (..., 10), (..., 11), or (..., 14)
         Predicted physical states in model order.
 
     Returns
@@ -168,7 +174,7 @@ def state_errors(states):
         Roll, pitch, yaw, velocity, body rates, and available joint errors relative to hover.
     """
     attitude = torch.cat((states[..., :2], torch.atan2(states[..., 3:4], states[..., 2:3])), dim=-1)
-    if states.shape[-1] == DRONE_STATE_SIZE:
+    if states.shape[-1] in (DRONE_STATE_SIZE, DRONE_STATE_SIZE + 1):
         return torch.cat((attitude, states[..., 4:DRONE_STATE_SIZE]), dim=-1)
     angles = states[..., DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2]
     return torch.cat((
@@ -221,9 +227,10 @@ class RandomShooting:
         self.action_scale = (self.high - self.low) / 2
         self.q = torch.tensor(q_weights, device=device) / torch.tensor(STATE_SCALES, device=device).square()
         self.q[2] = 0  # Ignore yaw even for older Q configurations.
-        self.q = self.q[:predictor.output_size - 1]
-        if config.energy_weight and predictor.output_size != FULL_STATE_SIZE:
-            raise ValueError("Pendulum energy requires a predictor with joint angles and rates.")
+        predicts_energy = getattr(predictor, "predicts_energy", False)
+        self.q = self.q[:DRONE_STATE_SIZE - 1] if predicts_energy else self.q[:predictor.output_size - 1]
+        if config.energy_weight and not (predictor.output_size == FULL_STATE_SIZE or predicts_energy):
+            raise ValueError("Pendulum energy requires a predictor with joint angles/rates or predicted energy.")
         self.r = torch.tensor(config.r, device=device) / self.action_scale.square()
         self.t = torch.tensor(config.t, device=device) / self.action_scale.square()
         self.u = torch.tensor(config.u, device=device) / torch.tensor(POSITION_SCALES_M, device=device).square()
@@ -233,7 +240,13 @@ class RandomShooting:
 
     def motion_cost(self, prediction, previous_velocity, displacement, reference, step):
         errors = state_errors(prediction)
-        energy = self.config.energy_weight * swing_energy(prediction) if self.config.energy_weight else 0.
+        if self.config.energy_weight:
+            if getattr(self.predictor, "predicts_energy", False):
+                energy = self.config.energy_weight * prediction[:, DRONE_STATE_SIZE]
+            else:
+                energy = self.config.energy_weight * swing_energy(prediction)
+        else:
+            energy = 0.
         if reference is None:
             return errors.square() @ self.q + displacement.square() @ self.u + energy
         position, velocity, acceleration = reference[step]
