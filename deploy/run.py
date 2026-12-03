@@ -61,7 +61,7 @@ def _make_mocap(cfg):
 def _make_link(cfg):
     from deploy.px4_link import PX4Link
     p = cfg["px4"]
-    return PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"]).connect()
+    return PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"], p["expect_system"], p["expect_component"]).connect()
 
 
 def record(cfg, args):
@@ -276,7 +276,7 @@ def check_mocap(cfg, seconds):
 def check_px4(cfg, seconds):
     from deploy.px4_link import PX4Link
     p = cfg["px4"]
-    link = PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"]).connect()
+    link = PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"], p["expect_system"], p["expect_component"]).connect()
     print("PX4 heartbeat from system %d component %d" % (link.target_system, link.target_component))
     t0 = time.monotonic()
     try:
@@ -310,7 +310,7 @@ def run(cfg, args):
     link = None
     if not args.no_px4:
         from deploy.px4_link import PX4Link
-        link = PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"]).connect()
+        link = PX4Link(p["url"], p["source_system"], p["source_component"], p["telemetry_hz"], p["expect_system"], p["expect_component"]).connect()
         if args.send and link.offboard:
             print("PX4 is already in OFFBOARD: switch out first, start this, then engage.")
             link.close(); mocap.stop()

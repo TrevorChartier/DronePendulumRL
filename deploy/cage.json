@@ -7,7 +7,7 @@
     "local_ip": "192.168.1.56"
   },
   "px4": {
-    "url": "udpin:0.0.0.0:14551"
+    "url": "udpin:127.0.0.1:14551"
   },
   "vehicle": {
     "mass_kg": null,

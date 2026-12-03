@@ -96,35 +96,45 @@ def parse_frame(data, version=(4, 0)):
     """Parse a NAT_FRAMEOFDATA packet (header included).
 
     Returns (frame_number, [(id, pos(3), quat_wxyz(4), mean_error, tracking_valid), ...]).
+    Raises ValueError on malformed packets (counts that are negative or larger than the
+    packet could hold), so a bad packet can't send the parser backwards or loop for long.
     """
     msg_id, _ = struct.unpack_from("<HH", data, 0)
     if msg_id != NAT_FRAMEOFDATA:
         raise ValueError("not a frame packet (id %d)" % msg_id)
     v = tuple(version)
     sized = v >= (4, 1)
+    size = len(data)
+
+    def count(off, item_bytes):
+        n, = struct.unpack_from("<i", data, off)
+        if n < 0 or n * item_bytes > size - off:
+            raise ValueError("implausible count %d at offset %d" % (n, off))
+        return n
+
     off = 4
     frame, = struct.unpack_from("<i", data, off); off += 4
 
-    n_sets, = struct.unpack_from("<i", data, off); off += 4
+    n_sets = count(off, 5); off += 4        # a marker set needs at least 5 bytes
     if sized:
         off += 4
     for _ in range(n_sets):
         _, off = _cstring(data, off)
-        n, = struct.unpack_from("<i", data, off); off += 4 + 12 * n
+        n = count(off, 12); off += 4 + 12 * n
 
-    n_legacy, = struct.unpack_from("<i", data, off); off += 4
+    n_legacy = count(off, 12); off += 4
     if sized:
         off += 4
     off += 12 * n_legacy
 
-    n_rb, = struct.unpack_from("<i", data, off); off += 4
+    n_rb = count(off, 32); off += 4
     if sized:
         off += 4
     bodies = []
     for _ in range(n_rb):
         rb_id, x, y, z, qx, qy, qz, qw = struct.unpack_from("<i7f", data, off); off += 32
         if v < (3, 0):
-            nm, = struct.unpack_from("<i", data, off); off += 4 + 12 * nm
+            nm = count(off, 12); off += 4 + 12 * nm
             if v >= (2, 0):
                 off += 8 * nm
         err, valid = 0.0, True
@@ -174,6 +184,8 @@ class NatNetClient(object):
         self.server_name = None
         self.frames = 0
         self.errors = 0
+        self.rejected = 0     # packets from addresses other than server_ip
+        self._server_addr = None
         self._latest = {}
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -181,6 +193,8 @@ class NatNetClient(object):
 
     # -------------------------------------------------------------- lifecycle
     def start(self):
+        # Only accept packets from the configured Motive PC (resolved once).
+        self._server_addr = socket.gethostbyname(self.server_ip)
         self.cmd = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.cmd.bind((self.local_ip, 0))
         self.cmd.settimeout(0.2)
@@ -235,20 +249,28 @@ class NatNetClient(object):
     def _rx(self, sock):
         while not self._stop.is_set():
             try:
-                data, _ = sock.recvfrom(65536)
+                data, addr = sock.recvfrom(65536)
             except socket.timeout:
                 continue
             except OSError:
-                return
+                # Closed by stop(), or a transient error (e.g. Windows reports an ICMP
+                # port-unreachable from an earlier send as ConnectionResetError).
+                if self._stop.is_set():
+                    return
+                continue
             t = time.monotonic()
+            if addr[0] != self._server_addr:
+                self.rejected += 1          # not from the Motive PC: ignore
+                continue
             if len(data) < 4:
                 continue
             msg_id, = struct.unpack_from("<H", data, 0)
             try:
                 if msg_id == NAT_SERVERINFO:
-                    self.server_name, _, natnet = parse_server_info(data)
-                    if self.version is None:
-                        self.version = natnet[:2]
+                    if self.server_name is None:     # accept the handshake only once
+                        self.server_name, _, natnet = parse_server_info(data)
+                        if self.version is None:
+                            self.version = natnet[:2]
                 elif msg_id == NAT_FRAMEOFDATA:
                     frame, bodies = parse_frame(data, self.version or (4, 0))
                     with self._lock:

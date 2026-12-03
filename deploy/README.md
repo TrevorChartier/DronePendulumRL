@@ -75,7 +75,7 @@ parser follows the protocol layout but has only seen synthetic packets.
    - Note the drone rigid body's Streaming ID.
 3. **VOXL:** turn on local MAVLink for onboard apps. In
    `/etc/modalai/voxl-vision-hub.conf`, set `"en_localhost_mavlink_udp": true`, then run
-   `systemctl restart voxl-vision-hub`. The default `udpin:0.0.0.0:14551` assumes this.
+   `systemctl restart voxl-vision-hub`. The default `udpin:127.0.0.1:14551` (localhost only) assumes this.
 4. **PX4 (QGroundControl):**
    - Read `MPC_THR_HOVER`, `COM_OF_LOSS_T` and `COM_OBL_RC_ACT`.
    - Map the OFFBOARD and kill switches.

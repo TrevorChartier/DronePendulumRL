@@ -70,14 +70,18 @@ class PX4Link(object):
     """Background MAVLink reader plus a setpoint sender.
 
     url examples:
-        "udpin:0.0.0.0:14551"   on the VOXL, with voxl-vision-hub's local MAVLink on
+        "udpin:127.0.0.1:14551" on the VOXL, with voxl-vision-hub's local MAVLink on
         "udpout:<voxl-ip>:14550" from a laptop, through voxl-mavlink-server
     """
 
-    def __init__(self, url, source_system=1, source_component=191, telemetry_hz=100.0):
+    def __init__(self, url, source_system=1, source_component=191, telemetry_hz=100.0,
+                 expect_system=1, expect_component=1):
         self.url = url
         self.source_system = int(source_system)
         self.source_component = int(source_component)
+        # Only a PX4 heartbeat from exactly this system/component is accepted.
+        self.expect_system = int(expect_system)
+        self.expect_component = int(expect_component)
         self.telemetry_hz = float(telemetry_hz)
         self.master = None
         self.target_system = None
@@ -109,7 +113,9 @@ class PX4Link(object):
         t_end = time.monotonic() + timeout
         while time.monotonic() < t_end:
             msg = self.master.recv_match(type="HEARTBEAT", blocking=True, timeout=1.0)
-            if msg is not None and msg.autopilot == mavutil.mavlink.MAV_AUTOPILOT_PX4:
+            if (msg is not None and msg.autopilot == mavutil.mavlink.MAV_AUTOPILOT_PX4
+                    and msg.get_srcSystem() == self.expect_system
+                    and msg.get_srcComponent() == self.expect_component):
                 self.target_system = msg.get_srcSystem()
                 self.target_component = msg.get_srcComponent()
                 self._on_heartbeat(msg)

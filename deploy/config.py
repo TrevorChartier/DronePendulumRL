@@ -21,9 +21,11 @@ DEFAULTS = {
         "natnet_version": None,           # e.g. [4, 0]; None = ask the server
     },
     "px4": {
-        "url": "udpin:0.0.0.0:14551",     # on the VOXL via voxl-vision-hub local MAVLink
+        "url": "udpin:127.0.0.1:14551",   # on the VOXL via voxl-vision-hub local MAVLink (localhost only)
         "source_system": 1,
         "source_component": 191,          # MAV_COMP_ID_ONBOARD_COMPUTER
+        "expect_system": 1,               # only accept PX4 heartbeats from this system id
+        "expect_component": 1,            # ... and component id (autopilot)
         "telemetry_hz": 100.0,
         "heartbeat_timeout_s": 1.0,
         "forward_hz": 50.0,               # mocap -> EKF2 rate when --forward-mocap is given

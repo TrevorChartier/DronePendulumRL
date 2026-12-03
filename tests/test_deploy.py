@@ -93,6 +93,31 @@ def test_natnet_frame_parse(version):
     assert bodies[0][4] and not bodies[1][4]
 
 
+@pytest.mark.parametrize("bad", [-1, 10**6])
+def test_natnet_rejects_implausible_counts(bad):
+    body = struct.pack("<i", 1) + struct.pack("<i", bad) + b"\0" * 64
+    pkt = struct.pack("<HH", natnet.NAT_FRAMEOFDATA, len(body)) + body
+    with pytest.raises(ValueError):
+        natnet.parse_frame(pkt, (4, 0))
+
+
+def test_natnet_client_ignores_other_senders():
+    """Frames from an address other than server_ip are dropped."""
+    import socket
+    import time
+    cli = natnet.NatNetClient("127.0.0.2", "127.0.0.1", multicast=False, command_port=9).start()
+    port = cli.cmd.getsockname()[1]
+    rogue = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    rogue.bind(("127.0.0.1", 0))           # 127.0.0.1 != configured 127.0.0.2
+    for k in range(5):
+        rogue.sendto(_frame_packet((4, 0), [(3, (9.0, 9.0, 9.0), (0, 0, 0, 1), True)], frame=k),
+                     ("127.0.0.1", port))
+    time.sleep(0.3)
+    got, rejected = cli.get(3), cli.rejected
+    cli.stop(); rogue.close()
+    assert got is None and rejected >= 5
+
+
 def test_natnet_server_info():
     payload = b"Motive".ljust(256, b"\0") + bytes([3, 0, 1, 0]) + bytes([4, 0, 0, 0])
     pkt = struct.pack("<HH", natnet.NAT_SERVERINFO, len(payload)) + payload
