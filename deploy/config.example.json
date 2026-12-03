@@ -1,0 +1,29 @@
+{
+  "mocap": {
+    "server_ip": "192.168.1.7",
+    "local_ip": "0.0.0.0",
+    "multicast": true,
+    "rigid_body_id": null,
+    "up_axis": "z",
+    "yaw_offset_deg": 0.0
+  },
+  "px4": {
+    "url": "udpin:0.0.0.0:14551"
+  },
+  "vehicle": {
+    "mass_kg": null,
+    "hover_throttle": null,
+    "max_body_rate": 3.0
+  },
+  "controller": {
+    "max_tilt_deg": 15.0
+  },
+  "trajectory": {
+    "name": "hover",
+    "hold_s": 3.0
+  },
+  "safety": {
+    "fence_min": [-1.0, -1.0, -0.3],
+    "fence_max": [1.0, 1.0, 0.8]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "mocap": {
+    "server_ip": "192.168.1.7",
+    "multicast": true,
+    "rigid_body_id": 24,
+    "up_axis": "z",
+    "local_ip": "192.168.1.56"
+  },
+  "px4": {
+    "url": "udpin:0.0.0.0:14551"
+  },
+  "vehicle": {
+    "mass_kg": null,
+    "hover_throttle": null
+  },
+  "trajectory": {
+    "name": "hover",
+    "hold_s": 3.0
+  }
+}
