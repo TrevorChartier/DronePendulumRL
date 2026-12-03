@@ -3,15 +3,16 @@
 import numpy as np
 
 from models.SimpleModel.state_bounds import (
-    INITIAL_HEIGHT_M, INITIAL_XY_BOUNDS_M, JOINT_ANGLE_LOWER_DEG, JOINT_ANGLE_UPPER_DEG,
-    JOINT_RATE_BOUNDS_DEG_S, LINEAR_VELOCITY_BOUNDS_M_S, MIN_ALTITUDE_M,
-    ROLL_PITCH_BOUNDS_DEG, STATE_NAMES,
+    BODY_RATE_BOUNDS_DEG_S, INITIAL_HEIGHT_M, INITIAL_XY_BOUNDS_M, JOINT_ANGLE_LOWER_DEG,
+    JOINT_ANGLE_UPPER_DEG, JOINT_RATE_BOUNDS_DEG_S, LINEAR_VELOCITY_BOUNDS_M_S,
+    MIN_ALTITUDE_M, ROLL_PITCH_BOUNDS_DEG, STATE_NAMES,
 )
 
 # cos(yaw), sin(yaw) encode an unrestricted orientation.
 STATE_LIMITS = np.array([
     *[2 * np.deg2rad(max(map(abs, ROLL_PITCH_BOUNDS_DEG)))] * 2, 1, 1,
     *[2 * max(map(abs, LINEAR_VELOCITY_BOUNDS_M_S))] * 3,
+    *[2 * np.deg2rad(max(map(abs, BODY_RATE_BOUNDS_DEG_S)))] * 3,
     *np.deg2rad(2 * np.maximum(np.abs(JOINT_ANGLE_LOWER_DEG), JOINT_ANGLE_UPPER_DEG)),
     *[2 * np.deg2rad(max(map(abs, JOINT_RATE_BOUNDS_DEG_S)))] * 2,
 ], dtype=np.float32)

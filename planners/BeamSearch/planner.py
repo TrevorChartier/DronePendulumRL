@@ -13,7 +13,7 @@ class BeamConfig(PlannerConfig):
     """Beam width, children per parent, and proportion of locally sampled actions."""
 
     samples: int = 32
-    horizon: int = 5
+    horizon: int = 15
     width: int = 8
     local_fraction: float = 0.5
 

@@ -95,6 +95,8 @@ class DronePendulumSimulator:
             self.actuation.apply_action(action)
             mujoco.mj_step(self.model, self.data)
 
+        mujoco.mj_forward(self.model, self.data)
+
     def get_state(self) -> dict[str, np.ndarray]:
         """Collect the current physical state in arrays independent of the simulator.
 

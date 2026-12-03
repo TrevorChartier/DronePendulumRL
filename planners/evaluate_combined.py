@@ -1,4 +1,5 @@
 """Re-evaluate the point-tuned configurations on point hold and figure-eight tracking."""
+import argparse
 import csv
 import hashlib
 import io
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from planners.evaluate_point import PAIRS, PLANNERS, configuration, evaluate, resources
+from planners.evaluate_point import OUT, PAIRS, PLANNERS, configuration, evaluate, resources
 from planners.RandomShooting.planner import MODEL_PATHS
 from planners.simulation import figure8, run_episode
 
@@ -39,7 +40,13 @@ def save(path, results):
 
 def main():
     root = Path("planners/runs")
-    settings = json.loads((root / "point_four_planners/summary.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--settings", type=Path, default=None)
+    args = parser.parse_args()
+    settings_path = args.settings or OUT / "summary.json"
+    if args.settings is None and not settings_path.exists():
+        settings_path = root / "point_four_planners/summary.json"
+    settings = json.loads(settings_path.read_text())
     out = root / "combined"
     out.mkdir(exist_ok=True)
     for name, path in MODEL_PATHS.items():
@@ -48,16 +55,18 @@ def main():
     cases = [{key: float(v) for key, v in row.items()} for row in csv.DictReader(io.StringIO(source))]
     selections = []
     for name, planner in PAIRS:
+        if planner == "mutation" and not any(k.endswith("_mutation") for k in settings["results"]):
+            continue
         entry = settings["results"][name + "_" + planner]
         variant = entry["variant"]
         assert json.loads(json.dumps(asdict(configuration(planner, variant)))) == entry["config"]
         selections.append((name, planner, variant))
     with ProcessPoolExecutor(16) as pool:
         save(out / "tracking.csv", list(pool.map(tracking, [(*s, i) for i in range(10) for s in selections])))
-        print("Completed 120 figure-eight episodes", flush=True)
+        print(f"Completed {10 * len(selections)} figure-eight episodes", flush=True)
         jobs = [(*s, int(row["config_id"]), row) for row in cases for s in selections]
         save(out / "point.csv", list(pool.map(evaluate, jobs)))
-        print("Completed 2400 point episodes", flush=True)
+        print(f"Completed {len(jobs)} point episodes", flush=True)
 
 
 if __name__ == "__main__":

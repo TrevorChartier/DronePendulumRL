@@ -12,6 +12,7 @@ from models.SimpleModel.generate_data import (
     ACTION_LOWER,
     ACTION_UPPER,
     CONTROL_DT,
+    DRONE_STATE_NAMES,
     STATE_NAMES,
     MIN_ALTITUDE_M,
     observation,
@@ -22,7 +23,7 @@ from drone_pendulum.simulation.ideal_rate_simulator import IdealRateSimulator
 
 
 HISTORY_LENGTHS = (1, 2, 5, 10, 20)
-OBSERVED_NAMES = ("roll", "pitch", "cos_yaw", "sin_yaw", "vx", "vy", "vz")
+OBSERVED_NAMES = DRONE_STATE_NAMES
 ACTION_NAMES = ("thrust", "p_des", "q_des", "r_des")
 ROLLOUT_STEPS = 10
 TRAJECTORY_STEPS = max(HISTORY_LENGTHS) - 1 + ROLLOUT_STEPS

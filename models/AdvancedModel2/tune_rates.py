@@ -8,7 +8,9 @@ import torch
 from torch.nn import functional as F
 
 from models.AdvancedModel2.bounds import load_episodes
-from models.AdvancedModel2.train import encode_targets, evaluate, rollout_encoded, supervised_transitions
+from models.AdvancedModel2.train import (
+    DRONE_SIZE, ENCODED_NAMES, encode_targets, evaluate, rollout_encoded, supervised_transitions,
+)
 from models.SimpleModel.train import DynamicsMLP, Trial
 
 
@@ -28,7 +30,7 @@ def fit(scales, episodes, baseline, name, rate_weight, lr, decay, epochs, subset
     val_targets = encode_targets(val_s[:, anchor + 1:])
     trial = replace(Trial(**baseline["trial"]), batch_size=128 if subset else 1024,
                     learning_rate=lr, weight_decay=decay)
-    model = DynamicsMLP(targets.size(-1), 7 * (k - 1) + 4 * k, trial).to(states.device)
+    model = DynamicsMLP(targets.size(-1), DRONE_SIZE * (k - 1) + 4 * k, trial).to(states.device)
     for key, value in model.named_buffers():
         value.copy_(scales[key])
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=decay)
@@ -104,7 +106,7 @@ def main():
     for name, file in (("one_step", ROOT / "tuning/best.pt"), ("rollout", ROOT / "rollout/best.pt"),
                        (winner, OUTPUT / winner / "best.pt")):
         checkpoint = torch.load(file, map_location=device)
-        model = DynamicsMLP(13, 7 * (k - 1) + 4 * k, Trial(**checkpoint["trial"])).to(device)
+        model = DynamicsMLP(len(ENCODED_NAMES), DRONE_SIZE * (k - 1) + 4 * k, Trial(**checkpoint["trial"])).to(device)
         model.load_state_dict(checkpoint["state_dict"])
         report = evaluate(model, supervised_transitions(test, k, anchor), test, k=k, anchor=anchor)
         with torch.no_grad():

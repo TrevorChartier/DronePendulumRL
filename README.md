@@ -99,7 +99,7 @@ PYTHONPATH=.:src python -m models.SimpleModel.generate_prefixes
 python -m models.SimpleModel.train_prefixes
 ```
 
-The generator checks every physics tick against twice the starting magnitudes. It saves completed 0.1 s transitions up to the first violation, excluding the command and endpoint of the interrupted interval. Each prefix stays in one dataset split. At the start of an episode the history models repeat the reset observation and use zero for unavailable past commands. SimpleModel and AdvancedModel train on one-step targets. AdvancedModel2 averages normalized squared error across the available rollout targets, up to ten steps. Each model writes its checkpoint and per-horizon held-out errors to its own `runs/prefixes/` directory.
+The generator checks every physics tick against twice the starting magnitudes. It saves completed 0.1 s transitions up to the first violation, excluding the command and endpoint of the interrupted interval. Each prefix stays in one dataset split. At the start of an episode the history models repeat the reset observation and use zero for unavailable past commands. All three models train on normalized one-step prediction error. AdvancedModel2 uses ten observations as input and predicts the next encoded drone and pendulum state. Validation at one step selects the checkpoint. Each model writes its checkpoint and per-horizon held-out errors to its own `runs/prefixes/` directory.
 
 5. Define a reward function.
 General Ideas:
@@ -115,6 +115,30 @@ Fixed: Action sampling range
 
 
 See [Planner](planners/RandomShooting/README.md) for the state, effort, slew, and displacement costs used by random-shooting MPC, plus viewer and SimpleModel evaluation commands.
+
+Individual mutation MPC samples 512 bounded command sequences. At each replan, one candidate starts with the unexecuted commands of the previous winner and ends with freshly sampled commands. Each of 16 elites generates eight children per cycle. Every child receives independent Gaussian noise scaled to 0.15 times each action's half-range and is clipped to the action bounds. The next cycle retains the lowest-cost parents and children. With 128 cycles, one decision scores 16,896 trajectories.
+
+The mutation viewer defaults to AdvancedModel, a horizon of ten commands, and execution of the first three commands (0.3 s). Pass a count to `--execution`, or use `first`, `half`, or `full`.
+
+```bash
+PYTHONPATH=.:src python -m planners.RandomShooting.visualize --planner mutation --model advanced --horizon 10 --execution 3 --cycles 128
+```
+
+The evaluation runs the point-hold cases from `origin/startingConfigs` and the seeded point-hold and figure-eight trials with the same planner settings.
+
+```bash
+PYTHONPATH=.:src python -m planners.IndividualMutation.evaluate_execution
+```
+
+The AdvancedModel2 settling comparison tunes CEM and individual mutation with either direct velocity penalties or mount-relative pendulum swing energy plus joint-angle penalties. Each setting uses a ten-command horizon and executes three commands. The sweep selects each group's lowest mean settling time on ten separate starts, assigning eight seconds to misses. It then evaluates the winners on all 200 `startingConfigs` cases.
+
+```bash
+PYTHONPATH=.:src python -m planners.evaluate_settling
+PYTHONPATH=.:src python -m planners.evaluate_settling --view cem_energy_angle --seed 0
+```
+
+The other viewer choices are `cem_velocity`, `mutation_velocity`, and `mutation_energy_angle`. Each loads that group's selected configuration from the sweep.
+
 
 6. Check that we aren't going out of domain after training on random dataset, otherwise we are going to have to train based on actions chosen by model like in homework 4
 

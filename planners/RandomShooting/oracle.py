@@ -6,7 +6,7 @@ import mujoco
 import numpy as np
 import torch
 
-from models.SimpleModel.generate_data import CONTROL_DT, observation
+from models.SimpleModel.generate_data import CONTROL_DT, FULL_STATE_SIZE, observation
 
 
 class MujocoPredictor:
@@ -14,7 +14,7 @@ class MujocoPredictor:
 
     k = 1
     dt = CONTROL_DT
-    input_size = output_size = 11
+    input_size = output_size = FULL_STATE_SIZE
     device = torch.device("cpu")
 
     def __init__(self, source):

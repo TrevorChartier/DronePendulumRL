@@ -14,7 +14,7 @@ import numpy as np
 
 from planners.RandomShooting.planner import MODEL_PATHS, PlannerConfig, Predictor, add_cost_arguments
 from planners.simulation import START_HEIGHT_M, make_simulator, run_episode
-from models.SimpleModel.generate_data import STATE_NAMES
+from models.SimpleModel.generate_data import CONTROL_DT, DRONE_STATE_SIZE, STATE_NAMES
 
 
 def wrap(angles):
@@ -47,7 +47,7 @@ def episode_metrics(episode):
         Scalar episode metrics in physical units.
     """
     state, pos, actions = (episode[key] for key in ("state", "position", "action"))
-    angles = np.column_stack((state[:, 7], state[:, 7] + state[:, 8]))
+    angles = np.column_stack((state[:, DRONE_STATE_SIZE], state[:, DRONE_STATE_SIZE] + state[:, DRONE_STATE_SIZE + 1]))
     delays = episode["planning_ms"]
     delays = delays[np.isfinite(delays)]
     return {
@@ -59,7 +59,7 @@ def episode_metrics(episode):
         "link_swing_rms_deg": np.rad2deg(np.sqrt(np.mean(wrap(angles)**2, axis=0))).tolist(),
         "rate_command_rms_deg_s": float(np.rad2deg(np.sqrt(np.mean(actions[:, 1:]**2)))),
         "planning_p95_ms": float(np.quantile(delays, .95)) if len(delays) else None,
-        "planning_fraction_over_100ms": float(np.mean(delays > 100)) if len(delays) else None,
+        "planning_fraction_over_dt": float(np.mean(delays > 1000 * CONTROL_DT)) if len(delays) else None,
     }
 
 
@@ -115,7 +115,7 @@ def plots(groups, info, reference, output):
             (np.linalg.norm(p[:, :2] - p[0, :2], axis=1), "Horizontal drift (m)"),
             (np.linalg.norm(s[:, 4:7], axis=1), "Speed (m/s)"),
             (np.rad2deg(np.arccos(np.clip(np.cos(s[:, 0])*np.cos(s[:, 1]), -1, 1))), "Tilt (degrees)"),
-            (np.rad2deg(wrap(s[:, 7:9])), "Joint angles (degrees)"),
+            (np.rad2deg(wrap(s[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2])), "Joint angles (degrees)"),
             (u[:, 0] / ep["hover_thrust"], "Thrust / hover"),
         )
         for index, (ax, (values, title)) in enumerate(zip(axes.flat, series)):
@@ -142,7 +142,7 @@ def plots(groups, info, reference, output):
     errors = []
     for ep in groups[primary]:
         error = ep["prediction"] - ep["state"][1:]
-        error[:, 7:9] = wrap(error[:, 7:9])
+        error[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2] = wrap(error[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2])
         full_interval = np.isclose(np.diff(ep["time"]), info["control_dt"])
         errors.append(error[full_interval])
     normalized_rmse = np.sqrt(np.mean(np.concatenate(errors)**2, axis=0)) / scale
@@ -221,7 +221,7 @@ def main():
             "median_horizontal_drift_m": float(np.median([row["horizontal_drift_m"] for row in rows])),
             "median_speed_rms_m_s": float(np.median([row["speed_rms_m_s"] for row in rows])),
             "planning_p95_ms": float(np.quantile(delays, .95)) if len(delays) else None,
-            "planning_fraction_over_100ms": float(np.mean(delays > 100)) if len(delays) else None,
+            "planning_fraction_over_dt": float(np.mean(delays > 1000 * CONTROL_DT)) if len(delays) else None,
         }
     (args.output / "summary.json").write_text(json.dumps(
         {"settings": info, "aggregate": aggregate, "episodes": metrics, "diagnostics": diagnostics},

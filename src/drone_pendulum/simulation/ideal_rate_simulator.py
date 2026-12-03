@@ -1,4 +1,4 @@
-"""MuJoCo simulation with instantaneous body-rate tracking."""
+"""MuJoCo simulation with physical collective-thrust and body-rate actuation."""
 
 import mujoco
 import numpy as np
@@ -7,24 +7,52 @@ from drone_pendulum.simulation.simulator import DronePendulumSimulator
 
 
 class IdealRateSimulator(DronePendulumSimulator):
-    """Accept collective thrust in newtons and body rates in rad/s."""
+    """Accept physical collective thrust in newtons and body rates in rad/s.
+
+    Matches the proportional inner body-rate controller used on ``origin/cad-model``
+    (``Actuation`` with ``rate_gain = 0.1`` N·m·s/rad) so MuJoCo integrates the full
+    coupled drone-pendulum equations of motion without overwriting ``qpos`` or ``qvel``.
+    """
+
+    def __init__(
+        self,
+        model_path: str,
+        *,
+        drone_body_name: str = "drone",
+        rate_gain: float = 0.1,
+    ) -> None:
+        """Load the scene and configure the proportional body-rate loop gain.
+
+        Parameters
+        ----------
+        model_path : str
+            MJCF scene path.
+        drone_body_name : str
+            Name of the drone body in the scene.
+        rate_gain : float
+            Proportional body-rate gain in N·m·s/rad (default 0.1, matching Actuation).
+        """
+        super().__init__(model_path, drone_body_name=drone_body_name)
+        if not np.isfinite(rate_gain) or rate_gain <= 0:
+            raise ValueError("rate_gain must be positive and finite.")
+        self.rate_gain = float(rate_gain)
 
     def step(self, action: np.ndarray, n_substeps: int = 1) -> None:
-        """Advance the simulation with instantaneous body-rate tracking and thrust along
-        body Z.
+        """Advance the simulation under collective thrust along body +Z and proportional
+        body-rate tracking torque.
 
         Parameters
         ----------
         action : array-like, shape (4,)
-            Nonnegative collective thrust in N followed by roll, pitch, and yaw rates in
-            rad/s.
+            Nonnegative collective thrust in N followed by desired roll, pitch, and yaw
+            rates in rad/s.
         n_substeps : int
             Number of MuJoCo steps to take.
 
         Returns
         -------
         None
-            Updates simulation state in place.
+            Updates simulation state in place and refreshes derived kinematics.
         """
         action = np.asarray(action, dtype=float)
         if action.shape != (4,) or not np.all(np.isfinite(action)):
@@ -40,22 +68,23 @@ class IdealRateSimulator(DronePendulumSimulator):
         quat = self.data.qpos[pos_start + 3:pos_start + 7]
         vel_start = self.drone_model.drone_dof_adr
         body_rates = self.data.qvel[vel_start + 3:vel_start + 6]
-        thrust, rates = action[0], action[1:]
-        timestep = self.model.opt.timestep
+        thrust, desired_rates = action[0], action[1:]
+        rotation_flat = np.empty(9, dtype=float)
+
+        if self.model.nu:
+            self.data.ctrl[:] = 0.0
 
         for _ in range(n_substeps):
-            body_rates[:] = rates
-            next_quat = quat.copy()
-            mujoco.mju_quatIntegrate(next_quat, rates, timestep)
+            # Compute current attitude directly from qpos so multi-substep calls
+            # never lag by one tick behind mj_step2's state integration.
+            mujoco.mju_quat2Mat(rotation_flat, quat)
+            rotation = rotation_flat.reshape(3, 3)
 
-            # Use the current attitude for thrust during this physics tick.
+            body_torque = self.rate_gain * (desired_rates - body_rates)
             wrench = self.data.xfrc_applied[drone_id]
-            wrench[:3] = thrust * self.data.xmat[drone_id].reshape(3, 3)[:, 2]
-            wrench[3:] = 0
+            wrench[:3] = thrust * rotation[:, 2]
+            wrench[3:] = rotation @ body_torque
             mujoco.mj_step(self.model, self.data)
 
-            # Prescribe drone rotation while MuJoCo evolves translation and
-            # the passive pendulum joints.
-            quat[:] = next_quat
-            body_rates[:] = rates
-            mujoco.mj_forward(self.model, self.data)
+        # Synchronize xpos, xquat, and xmat with the post-step qpos/qvel.
+        mujoco.mj_forward(self.model, self.data)

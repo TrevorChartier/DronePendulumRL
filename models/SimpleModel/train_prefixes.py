@@ -9,7 +9,10 @@ import torch
 from torch.nn import functional as F
 
 from models.AdvancedModel.train import pack_context
-from models.AdvancedModel2.train import decode_predictions, encode_targets, pendulum_error, predict_encoded
+from models.AdvancedModel2.train import (
+    ENCODED_NAMES, decode_predictions, encode_targets, pendulum_error, predict_encoded,
+)
+from models.SimpleModel.state_bounds import DRONE_STATE_NAMES, DRONE_STATE_SIZE, FULL_STATE_SIZE, STATE_NAMES
 from models.SimpleModel.train import DynamicsMLP, Trial
 
 
@@ -54,7 +57,7 @@ def predict(model, name, history, commands):
 
 def errors(model, name, data, ids, horizon):
     """Shrink the batch before each prediction to exclude finished episodes."""
-    visible = 11 if name == "simple" else 7
+    visible = FULL_STATE_SIZE if name == "simple" else DRONE_STATE_SIZE
     history, commands = data.history(ids, visible)
     for step in range(horizon):
         pred = predict(model, name, history, commands)
@@ -72,17 +75,18 @@ def errors(model, name, data, ids, horizon):
 
 
 @torch.no_grad()
-def evaluate(model, name, data):
-    normalized = np.zeros(10)
-    counts = np.zeros(10, dtype=np.int64)
-    physical = np.zeros((10, 7 if name == "advanced" else 11))
+def evaluate(model, name, data, horizon=10):
+    normalized = np.zeros(horizon)
+    counts = np.zeros(horizon, dtype=np.int64)
+    physical = np.zeros((horizon, DRONE_STATE_SIZE if name == "advanced" else FULL_STATE_SIZE))
     for ids in data.index.split(2048):
-        for step, (pred, target, truth) in enumerate(errors(model, name, data, ids, 10)):
+        for step, (pred, target, truth) in enumerate(errors(model, name, data, ids, horizon)):
             normalized[step] += ((pred - target) / model.delta_std).square().mean(1).sum().item()
             counts[step] += len(pred)
             if name == "advanced2":
                 decoded = decode_predictions(pred)
-                residual = torch.cat((decoded[:, :7] - truth[:, :7], pendulum_error(decoded, truth)), 1)
+                residual = torch.cat((decoded[:, :DRONE_STATE_SIZE] - truth[:, :DRONE_STATE_SIZE],
+                                      pendulum_error(decoded, truth)), 1)
             else:
                 residual = pred - target
             physical[step] += residual.square().sum(0).cpu().numpy()
@@ -96,7 +100,7 @@ def fit(name, archive, output_root, device):
     baseline = torch.load(runs / previous / "best.pt", map_location="cpu")
     trial = Trial(**baseline["trial"])
     k = baseline.get("k", 1)
-    visible = 11 if name == "simple" else 7
+    visible = FULL_STATE_SIZE if name == "simple" else DRONE_STATE_SIZE
     train, val, test = (Windows(archive, split, k, device) for split in ("train", "validation", "test"))
     hist, cmds = train.history(train.index, visible)
     current = hist[:, -1]
@@ -115,32 +119,37 @@ def fit(name, archive, output_root, device):
         getattr(model, prefix + "_std").copy_(values.std(0, unbiased=False).clamp_min(1e-6))
     optimizer = torch.optim.AdamW(model.parameters(), lr=trial.learning_rate, weight_decay=trial.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs, eta_min=.05 * trial.learning_rate)
-    horizon = 10 if name == "advanced2" else 1
     output = (output_root / name if output_root else runs / "prefixes")
     output.mkdir(parents=True, exist_ok=True)
     best = float("inf")
     for epoch in range(1, epochs + 1):
         for ids in torch.randperm(len(train.index), device=device).split(trial.batch_size):
             optimizer.zero_grad(set_to_none=True)
-            total, count = 0, 0
-            for pred, target, _ in errors(model, name, train, ids, horizon):
-                total += ((pred - target) / model.delta_std).square().mean(1).sum()
-                count += len(pred)
-            (total / count).backward()
+            pred, target, _ = next(errors(model, name, train, ids, 1))
+            loss = ((pred - target) / model.delta_std).square().mean()
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1, error_if_nonfinite=True)
             optimizer.step()
         scheduler.step()
-        validation = evaluate(model, name, val)
-        relevant = validation[:horizon]
-        score = sum(row["normalized_rmse"]**2 * row["count"] for row in relevant) / sum(row["count"] for row in relevant)
+        score = evaluate(model, name, val, horizon=1)[0]["normalized_rmse"]
         if score < best:
             best = score
             checkpoint = {key: value for key, value in baseline.items() if key != "state_dict"}
-            checkpoint.update(best_epoch=epoch, objective="valid_prefix_mse", rollout_steps=horizon,
-                              state_dict=model.state_dict())
+            checkpoint.update(
+                control_dt=float(archive["control_dt"]),
+                action_names=archive["action_names"].tolist(),
+                state_names=list(DRONE_STATE_NAMES if name == "advanced" else STATE_NAMES),
+                best_epoch=epoch,
+                objective="valid_prefix_mse",
+                rollout_steps=1,
+                state_dict=model.state_dict(),
+            )
+            if name == "advanced2":
+                checkpoint["input_state_names"] = list(DRONE_STATE_NAMES)
+                checkpoint["encoded_state_names"] = list(ENCODED_NAMES)
             torch.save(checkpoint, output / "best.pt")
         if epoch == 1 or epoch % 50 == 0:
-            print(name, epoch, "validation RMSE", np.sqrt(score), flush=True)
+            print(name, epoch, "one-step validation RMSE", score, flush=True)
     checkpoint = torch.load(output / "best.pt", map_location=device)
     model.load_state_dict(checkpoint["state_dict"])
     (output / "test.json").write_text(json.dumps({"best_epoch": checkpoint["best_epoch"],

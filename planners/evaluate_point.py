@@ -1,4 +1,4 @@
-"""Tune four MPC planners on independent starts and evaluate the startingConfigs cases."""
+"""Tune MPC planners on independent starts and evaluate the startingConfigs cases."""
 import argparse
 import csv
 import hashlib
@@ -16,20 +16,28 @@ import numpy as np
 import torch
 
 from planners.CEM.planner import CrossEntropy
+from planners.IndividualMutation.planner import IndividualMutation, MutationConfig
 from planners.MPPI.planner import PathIntegral
 from planners.gaussian_planner import SamplingConfig
 from planners.RandomShooting.planner import MODEL_PATHS, PlannerConfig, Predictor, RandomShooting
 from planners.simulation import make_simulator, run_episode
 from planners.BeamSearch.planner import BeamConfig, BeamSearch
-from models.SimpleModel.generate_data import ACTION_LOWER, ACTION_UPPER, observation, reset_pose
+from models.SimpleModel.generate_data import (
+    ACTION_LOWER, ACTION_UPPER, DRONE_STATE_SIZE, observation, reset_pose,
+)
 
 DURATION = 8.0
-OUT = Path("planners/runs/point_four_planners")
-PLANNERS = {"shooting": RandomShooting, "beam": BeamSearch, "cem": CrossEntropy, "mppi": PathIntegral}
+OUT = Path("planners/runs/point_five_planners")
+PLANNERS = {"shooting": RandomShooting, "beam": BeamSearch, "cem": CrossEntropy, "mppi": PathIntegral,
+            "mutation": IndividualMutation}
 PAIRS = list(product(MODEL_PATHS, PLANNERS))
 
 
 def configuration(planner, variant):
+    if planner == "mutation" and variant == "execution":
+        return MutationConfig()
+    if planner == "mutation":
+        return MutationConfig(**asdict(configuration("shooting", variant)))
     if planner in ("cem", "mppi"):
         # Six candidate settings per planner/model, as for the original two planners.
         h, n, rounds, spread, elite, temp = {
@@ -87,7 +95,7 @@ def resources(name):
     return make_simulator(), Predictor(name, device="cpu")
 
 
-def evaluate(job):
+def evaluate(job, config=None):
     name, planner, variant, seed, row = job
     sim, predictor = resources(name)
     if row is None:
@@ -103,7 +111,7 @@ def evaluate(job):
         nonlocal entry, first, closest, last_valid_time
         last_valid_time = float(sim.data.time)
         state = observation(sim)
-        angles = state[[0, 1, 7, 8]]
+        angles = state[[0, 1, DRONE_STATE_SIZE, DRONE_STATE_SIZE + 1]]
         tilt = np.abs(np.arctan2(np.sin(angles), np.cos(angles))).max()
         pos = np.abs(sim.drone_model.get_drone_position() - target).max()
         ratio = max(tilt / np.deg2rad(5), pos / .1)
@@ -125,7 +133,9 @@ def evaluate(job):
         target = sim.drone_model.get_drone_position().copy()
         tick(sim)
 
-    result = run_episode(sim, seed, predictor, configuration(planner, variant), DURATION, record=False,
+    if config is None:
+        config = configuration(planner, variant)
+    result = run_episode(sim, seed, predictor, config, DURATION, record=False,
                          reset=reset, start_height=None, first_command=command, observe_tick=tick,
                          planner_factory=PLANNERS[planner])
     outcome = result["outcome"]

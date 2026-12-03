@@ -18,6 +18,9 @@ else:
     import state_bounds
 
 CONTROL_DT = state_bounds.CONTROL_DT
+DRONE_STATE_NAMES = state_bounds.DRONE_STATE_NAMES
+DRONE_STATE_SIZE = state_bounds.DRONE_STATE_SIZE
+FULL_STATE_SIZE = state_bounds.FULL_STATE_SIZE
 STATE_NAMES = state_bounds.STATE_NAMES
 MIN_ALTITUDE_M = state_bounds.MIN_ALTITUDE_M
 ACTION_LOWER = state_bounds.ACTION_LOWER
@@ -57,6 +60,9 @@ def reset_pose(sim, rng):
         cr * cp * sy - sr * sp * cy,
     ]
     data.qvel[dof_start:dof_start + 3] = rng.uniform(*state_bounds.LINEAR_VELOCITY_BOUNDS_M_S, size=3)
+    data.qvel[dof_start + 3:dof_start + 6] = np.deg2rad(
+        rng.uniform(*state_bounds.BODY_RATE_BOUNDS_DEG_S, size=3)
+    )
     data.qpos[[drone.joint1_qpos_adr, drone.joint2_qpos_adr]] = np.deg2rad(
         rng.uniform(state_bounds.JOINT_ANGLE_LOWER_DEG, state_bounds.JOINT_ANGLE_UPPER_DEG)
     )
@@ -76,9 +82,9 @@ def observation(sim):
 
     Returns
     -------
-    numpy.ndarray, float32, shape (11,)
-        Roll, pitch, cosine and sine of yaw, world velocity, and two joint angles and
-        rates.
+    numpy.ndarray, float32, shape (14,)
+        Roll, pitch, cosine and sine of yaw, world velocity, body rates, and two joint
+        angles and rates.
     """
     drone = sim.drone_model
     rot = sim.data.xmat[drone.drone_id].reshape(3, 3)
@@ -88,6 +94,7 @@ def observation(sim):
     return np.array([
         roll, pitch, math.cos(yaw), math.sin(yaw),
         *drone.get_drone_linear_velocity(),
+        *drone.get_drone_angular_velocity(frame="body"),
         *drone.get_joint_positions(), *drone.get_joint_velocities(),
     ], dtype=np.float32)
 

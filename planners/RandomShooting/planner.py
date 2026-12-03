@@ -7,8 +7,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from planners.pendulum_energy import swing_energy
 from models.AdvancedModel.train import predict_next as predict_advanced
 from models.AdvancedModel2.train import predict_next as predict_advanced2
+from models.SimpleModel.state_bounds import DRONE_STATE_SIZE, FULL_STATE_SIZE
 from models.SimpleModel.train import DynamicsMLP, Trial
 
 
@@ -22,8 +24,13 @@ for name, previous in MODEL_PATHS.copy().items():
     if prefix_checkpoint.is_file() and prefix_checkpoint.with_name("test.json").is_file():
         MODEL_PATHS[name] = prefix_checkpoint
 
-STATE_SCALES = (math.pi / 6, math.pi / 6, math.pi, 1, 1, 1,
-                math.radians(50), math.radians(120), math.pi / 3, math.pi / 3)
+STATE_SCALES = (
+    math.pi / 6, math.pi / 6, math.pi,
+    1.0, 1.0, 1.0,
+    math.pi / 3, math.pi / 3, math.pi / 3,
+    math.radians(50), math.radians(120),
+    math.pi / 3, math.pi / 3,
+)
 POSITION_SCALES_M = (1.0, 1.0, 0.5)
 
 
@@ -32,13 +39,22 @@ class PlannerConfig:
     """Shooting budget, discount, and diagonal Q, R, T, U weights."""
 
     samples: int = 512
-    horizon: int = 5
+    horizon: int = 15
     gamma: float = 0.98
-    q: tuple = (3.0, 3.0, 0.05, 1.0, 1.0, 2.0, 0.0, 0.0, 0.036, 0.012)
+    q: tuple = (3.0, 3.0, 0.0, 1.0, 1.0, 2.0, 0.1, 0.1, 0.05, 1.0, 0.5, 0.05, 0.02)
     r: tuple = (0.04, 0.02, 0.02, 0.02)
     t: tuple = (0.15, 0.08, 0.08, 0.08)
     u: tuple = (1.0, 1.0, 1.0)
+    energy_weight: float = field(default=0.0, kw_only=True)
     acceleration_weight: float = field(default=1.0, kw_only=True)
+
+
+def normalize_q(q):
+    """Expand a legacy 10-entry Q tuple (without body rates) to the 13-entry format."""
+    q = tuple(q)
+    if len(q) == 10:
+        return (*q[:6], 0.0, 0.0, 0.0, *q[6:])
+    return q
 
 
 def add_cost_arguments(parser):
@@ -54,7 +70,7 @@ def add_cost_arguments(parser):
     None
         Registers the Q, R, T, and U arguments.
     """
-    parser.add_argument("--q", nargs=10, type=float, default=PlannerConfig.q)
+    parser.add_argument("--q", nargs="+", type=float, default=PlannerConfig.q)
     parser.add_argument("--r", nargs=4, type=float, default=PlannerConfig.r)
     parser.add_argument("--t", nargs=4, type=float, default=PlannerConfig.t)
     parser.add_argument("--u", nargs=3, type=float, default=PlannerConfig.u)
@@ -88,8 +104,12 @@ class Predictor:
             torch.set_num_threads(min(2, torch.get_num_threads()))
         saved = torch.load(path, map_location="cpu")
         self.k = saved.get("k", 1)
+        self.pad_initial_history = saved.get("objective") == "valid_prefix_mse"
         self.dt = saved["control_dt"]
-        self.input_size = 11 if name == "simple" else 7
+        if "input_state_names" in saved:
+            self.input_size = len(saved["input_state_names"])
+        else:
+            self.input_size = FULL_STATE_SIZE if name == "simple" else DRONE_STATE_SIZE
         self.output_size = len(saved["state_names"])
         self.name = name
         action_size = len(saved["action_names"])
@@ -135,27 +155,34 @@ class Predictor:
 
 
 def state_errors(states):
-    """Convert model features into attitude, velocity, and optional joint errors.
+    """Convert model features into attitude, velocity, body-rate, and optional joint errors.
 
     Parameters
     ----------
-    states : torch.Tensor, shape (..., 7) or (..., 11)
+    states : torch.Tensor, shape (..., 10) or (..., 14)
         Predicted physical states in model order.
 
     Returns
     -------
-    torch.Tensor, shape (..., 6) or (..., 10)
-        Roll, pitch, yaw, velocity, and available joint errors relative to hover.
+    torch.Tensor, shape (..., 9) or (..., 13)
+        Roll, pitch, yaw, velocity, body rates, and available joint errors relative to hover.
     """
     attitude = torch.cat((states[..., :2], torch.atan2(states[..., 3:4], states[..., 2:3])), dim=-1)
-    if states.shape[-1] == 7:
-        return torch.cat((attitude, states[..., 4:7]), dim=-1)
-    angles = states[..., 7:9]
-    return torch.cat((attitude, states[..., 4:7], torch.atan2(angles.sin(), angles.cos()), states[..., 9:]), dim=-1)
+    if states.shape[-1] == DRONE_STATE_SIZE:
+        return torch.cat((attitude, states[..., 4:DRONE_STATE_SIZE]), dim=-1)
+    angles = states[..., DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2]
+    return torch.cat((
+        attitude,
+        states[..., 4:DRONE_STATE_SIZE],
+        torch.atan2(angles.sin(), angles.cos()),
+        states[..., DRONE_STATE_SIZE + 2:],
+    ), dim=-1)
 
 
 class RandomShooting:
     """Sample bounded command sequences, score predicted motion, and apply one command."""
+
+    execution_steps = 1
 
     def __init__(self, predictor, config, hover_thrust, action_low, action_high, seed=None):
         """Prepare the planner's action bounds, cost scales, and random generator.
@@ -178,11 +205,12 @@ class RandomShooting:
         None
             Initializes the planner and clears any previous plan.
         """
+        q_weights = normalize_q(config.q)
         if config.samples < 2 or config.horizon < 1 or not 0 < config.gamma <= 1:
             raise ValueError("Use at least two samples, a positive horizon, and gamma in (0, 1].")
-        if (len(config.q), len(config.r), len(config.t), len(config.u)) != (10, 4, 4, 3):
-            raise ValueError("Q, R, T, and U require 10, 4, 4, and 3 diagonal weights.")
-        if any(not math.isfinite(value) or value < 0 for value in (*config.q, *config.r, *config.t, *config.u, config.acceleration_weight)):
+        if (len(q_weights), len(config.r), len(config.t), len(config.u)) != (len(STATE_SCALES), 4, 4, 3):
+            raise ValueError("Q, R, T, and U require 13 (or legacy 10), 4, 4, and 3 diagonal weights.")
+        if any(not math.isfinite(value) or value < 0 for value in (*q_weights, *config.r, *config.t, *config.u, config.acceleration_weight, config.energy_weight)):
             raise ValueError("Cost weights must be finite and nonnegative.")
         self.predictor = predictor
         self.config = config
@@ -191,8 +219,11 @@ class RandomShooting:
         self.high = torch.as_tensor(action_high, device=device, dtype=torch.float32)
         self.hover = torch.tensor([hover_thrust, 0, 0, 0], device=device, dtype=torch.float32)
         self.action_scale = (self.high - self.low) / 2
-        self.q = torch.tensor(config.q, device=device) / torch.tensor(STATE_SCALES, device=device).square()
+        self.q = torch.tensor(q_weights, device=device) / torch.tensor(STATE_SCALES, device=device).square()
+        self.q[2] = 0  # Ignore yaw even for older Q configurations.
         self.q = self.q[:predictor.output_size - 1]
+        if config.energy_weight and predictor.output_size != FULL_STATE_SIZE:
+            raise ValueError("Pendulum energy requires a predictor with joint angles and rates.")
         self.r = torch.tensor(config.r, device=device) / self.action_scale.square()
         self.t = torch.tensor(config.t, device=device) / self.action_scale.square()
         self.u = torch.tensor(config.u, device=device) / torch.tensor(POSITION_SCALES_M, device=device).square()
@@ -202,12 +233,13 @@ class RandomShooting:
 
     def motion_cost(self, prediction, previous_velocity, displacement, reference, step):
         errors = state_errors(prediction)
+        energy = self.config.energy_weight * swing_energy(prediction) if self.config.energy_weight else 0.
         if reference is None:
-            return errors.square() @ self.q + displacement.square() @ self.u
+            return errors.square() @ self.q + displacement.square() @ self.u + energy
         position, velocity, acceleration = reference[step]
         errors[:, 3:6] -= velocity
         acceleration_error = (prediction[:, 4:7] - previous_velocity) / self.predictor.dt - acceleration
-        return (errors.square() @ self.q + (displacement - position).square() @ self.u
+        return (energy + errors.square() @ self.q + (displacement - position).square() @ self.u
                 + self.config.acceleration_weight * (acceleration_error / 9.81).square().sum(1))
 
     @torch.inference_mode()
@@ -232,19 +264,32 @@ class RandomShooting:
         tuple[numpy.ndarray, numpy.ndarray, float]
             Selected command (4,), its one-step prediction (P,), and horizon cost.
         """
-        n, h = self.config.samples, self.config.horizon
-        device = self.predictor.device
-        commands = torch.rand((n, h, 4), device=device, generator=self.generator)
-        commands.mul_(self.high - self.low).add_(self.low)
-        commands[0] = self.hover
-        if self.previous is not None and n > 2 and h > 1:
-            commands[1, :-1] = self.previous[1:]
-            commands[1, -1] = self.hover
-        total, first_prediction = self.score_sequences(commands, states, past_actions, last_action,
-                                                       position, target_position, reference)
+        commands = self.initial_sequences()
+        commands, total, first_prediction = self.search(commands, states, past_actions, last_action,
+                                                        position, target_position, reference)
         best = int(total.argmin())
         self.previous = commands[best].clone()
         return commands[best, 0].cpu().numpy(), first_prediction[best].cpu().numpy(), float(total[best])
+
+    def uniform_sequences(self):
+        shape = (self.config.samples, self.config.horizon, 4)
+        commands = torch.rand(shape, device=self.predictor.device, generator=self.generator)
+        return commands.mul_(self.high - self.low).add_(self.low)
+
+    def initial_sequences(self):
+        """Sample the shooting population, including hover and the shifted previous plan."""
+        commands = self.uniform_sequences()
+        n, h = commands.shape[:2]
+        commands[0] = self.hover
+        stride = self.execution_steps
+        if self.previous is not None and n > 2 and h > stride:
+            commands[1, :-stride] = self.previous[stride:]
+            commands[1, -stride:] = self.hover
+        return commands
+
+    def search(self, commands, *rollout_inputs):
+        total, first_prediction = self.score_sequences(commands, *rollout_inputs)
+        return commands, total, first_prediction
 
     def score_sequences(self, commands, states, past_actions, last_action, position, target_position, reference):
         """Roll out a batch of candidate command sequences from the measured history."""

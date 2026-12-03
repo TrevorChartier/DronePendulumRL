@@ -13,7 +13,7 @@ from drone_pendulum.controllers.trajectories import Figure8
 
 from planners.RandomShooting.planner import RandomShooting
 from models.SimpleModel.generate_data import (
-    ACTION_LOWER, ACTION_UPPER, CONTROL_DT, observation, reset_pose,
+    ACTION_LOWER, ACTION_UPPER, CONTROL_DT, FULL_STATE_SIZE, observation, reset_pose,
 )
 from drone_pendulum.envs.registration import STARLING_MODEL_PATH
 from drone_pendulum.simulation.ideal_rate_simulator import IdealRateSimulator
@@ -111,11 +111,16 @@ def run_episode(sim, seed, predictor=None, config=None, duration=None, render=Fa
     current_position = target_position
     state_history = deque((states[0],), maxlen=k)
     action_history = deque(maxlen=k - 1)
+    if getattr(predictor, "pad_initial_history", False):
+        # Match the reset padding used by the valid-prefix training windows.
+        state_history.extend([states[0]] * (k - 1))
+        action_history.extend([np.zeros_like(hover)] * (k - 1))
     actions, predictions, planning_ms, planned_cost, times = [], [], [], [], [0.0]
     floor = sim.model.geom("floor").id
     max_steps = math.ceil(duration / CONTROL_DT) if duration is not None else math.inf
     outcome = "time_limit"
     steps = 0
+    pending_commands = deque()
     last_action = hover
 
     with open_viewer(sim) if render else nullcontext() as viewer:
@@ -124,11 +129,13 @@ def run_episode(sim, seed, predictor=None, config=None, duration=None, render=Fa
                 outcome = "viewer_closed"
                 break
             started = time.monotonic()
-            prediction = np.full(11, np.nan, dtype=np.float32)
+            prediction = np.full(FULL_STATE_SIZE, np.nan, dtype=np.float32)
             elapsed = cost = np.nan
             command = hover
             if steps == 0 and first_command is not None:
                 command = np.asarray(first_command, dtype=np.float32)
+            elif pending_commands:
+                command = pending_commands.popleft()
             elif planner is not None and len(state_history) == k:
                 before = time.perf_counter()
                 tracking = {}
@@ -142,6 +149,8 @@ def run_episode(sim, seed, predictor=None, config=None, duration=None, render=Fa
                     current_position,
                     target_position, **tracking,
                 )
+                if getattr(planner, "execution_steps", 1) > 1:
+                    pending_commands.extend(planner.previous[1:planner.execution_steps].cpu().numpy())
                 elapsed = (time.perf_counter() - before) * 1000
                 prediction[:len(estimate)] = estimate
             for _ in range(substeps):
@@ -184,6 +193,6 @@ def run_episode(sim, seed, predictor=None, config=None, duration=None, render=Fa
     return {
         "seed": seed, "outcome": outcome, "time": np.array(times), "state": np.stack(states),
         "position": np.stack(positions), "action": np.asarray(actions).reshape(-1, 4),
-        "prediction": np.asarray(predictions).reshape(-1, 11), "planning_ms": np.array(planning_ms),
+        "prediction": np.asarray(predictions).reshape(-1, FULL_STATE_SIZE), "planning_ms": np.array(planning_ms),
         "planned_cost": np.array(planned_cost), "hover_thrust": hover_thrust,
     }

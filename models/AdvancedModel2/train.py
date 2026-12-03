@@ -12,15 +12,13 @@ from torch.nn import functional as F
 
 from models.AdvancedModel2.bounds import load_episodes
 from models.AdvancedModel.train import build_transitions, pack_context
+from models.SimpleModel.state_bounds import DRONE_STATE_NAMES, STATE_NAMES
 from models.SimpleModel.train import DynamicsMLP, Trial, prediction_metrics, train_trial
 
 
-DRONE_SIZE = 7
+DRONE_SIZE = len(DRONE_STATE_NAMES)
 PENDULUM_SIZE = 6
-PREDICTION_NAMES = (
-    "roll", "pitch", "cos_yaw", "sin_yaw", "vx", "vy", "vz",
-    "theta1", "theta2", "omega1", "omega2",
-)
+PREDICTION_NAMES = STATE_NAMES
 ENCODED_NAMES = (
     *PREDICTION_NAMES[:DRONE_SIZE], "sin_theta1", "cos_theta1",
     "sin_theta2", "cos_theta2", "omega1", "omega2",
@@ -32,17 +30,17 @@ def encode_targets(states):
 
     Parameters
     ----------
-    states : torch.Tensor, shape (..., 11)
+    states : torch.Tensor, shape (..., 14)
         Drone state, joint angles in rad, and joint rates in rad/s.
 
     Returns
     -------
-    torch.Tensor, shape (..., 13)
+    torch.Tensor, shape (..., 16)
         Drone state, two sine/cosine pairs, and joint rates.
     """
-    angles = states[..., 7:9]
+    angles = states[..., DRONE_SIZE:DRONE_SIZE + 2]
     pairs = torch.stack((angles.sin(), angles.cos()), dim=-1).flatten(-2)
-    return torch.cat((states[..., :DRONE_SIZE], pairs, states[..., 9:]), dim=-1)
+    return torch.cat((states[..., :DRONE_SIZE], pairs, states[..., DRONE_SIZE + 2:]), dim=-1)
 
 
 def decode_predictions(encoded):
@@ -50,16 +48,19 @@ def decode_predictions(encoded):
 
     Parameters
     ----------
-    encoded : torch.Tensor, shape (..., 13)
+    encoded : torch.Tensor, shape (..., 16)
         Drone state, two angle pairs, and joint rates.
 
     Returns
     -------
-    torch.Tensor, shape (..., 11)
+    torch.Tensor, shape (..., 14)
         Drone state, wrapped joint angles in rad, and joint rates in rad/s.
     """
-    angles = torch.atan2(encoded[..., 7:11:2], encoded[..., 8:11:2])
-    return torch.cat((encoded[..., :DRONE_SIZE], angles, encoded[..., 11:]), dim=-1)
+    angles = torch.atan2(
+        encoded[..., DRONE_SIZE:DRONE_SIZE + 4:2],
+        encoded[..., DRONE_SIZE + 1:DRONE_SIZE + 4:2],
+    )
+    return torch.cat((encoded[..., :DRONE_SIZE], angles, encoded[..., DRONE_SIZE + 4:]), dim=-1)
 
 
 def predict_encoded(model, current, context):
@@ -68,21 +69,21 @@ def predict_encoded(model, current, context):
     Parameters
     ----------
     model : DynamicsMLP
-        Fitted 13-output model.
-    current : torch.Tensor, shape (..., 7)
+        Fitted 16-output model.
+    current : torch.Tensor, shape (..., 10)
         Latest observed or predicted drone state.
-    context : torch.Tensor, shape (..., 11 * k - 7)
+    context : torch.Tensor, shape (..., (k - 1) * DRONE_SIZE + 4 * k)
         Packed earlier drone states and aligned actions.
 
     Returns
     -------
-    torch.Tensor, shape (..., 13)
+    torch.Tensor, shape (..., 16)
         Predicted next encoded state with unit-norm angle pairs.
     """
     prediction = model.predict(F.pad(current, (0, PENDULUM_SIZE)), context)
-    angles = prediction[..., 7:11].unflatten(-1, (2, 2))
+    angles = prediction[..., DRONE_SIZE:DRONE_SIZE + 4].unflatten(-1, (2, 2))
     pairs = F.normalize(angles, dim=-1).flatten(-2)
-    return torch.cat((prediction[..., :DRONE_SIZE], pairs, prediction[..., 11:]), dim=-1)
+    return torch.cat((prediction[..., :DRONE_SIZE], pairs, prediction[..., DRONE_SIZE + 4:]), dim=-1)
 
 
 def predict_next(model, states, actions):
@@ -135,7 +136,7 @@ def pendulum_error(predicted, actual):
 
     Parameters
     ----------
-    predicted, actual : torch.Tensor, shape (..., 11)
+    predicted, actual : torch.Tensor, shape (..., 14)
         Physical states in prediction order.
 
     Returns
@@ -143,7 +144,7 @@ def pendulum_error(predicted, actual):
     torch.Tensor, shape (..., 4)
         Two circular angle errors in rad and two linear rate errors in rad/s.
     """
-    error = predicted[..., 7:] - actual[..., 7:]
+    error = predicted[..., DRONE_SIZE:] - actual[..., DRONE_SIZE:]
     angles = error[..., :2]
     return torch.cat((torch.atan2(angles.sin(), angles.cos()), error[..., 2:]), dim=-1)
 

@@ -1,4 +1,5 @@
 
+import mujoco
 import numpy as np
 
 from drone_pendulum.simulation.model import DronePendulumModel
@@ -62,8 +63,12 @@ class Actuation:
         current_angular_vel = self.drone_model.get_drone_angular_velocity(frame="body")
         body_torque = self.rate_gain * (desired_angular_vel - current_angular_vel)
 
-        # Rotate thrust and torque into world-frame coordinates.
-        curr_drone_rotation = data.xmat[drone_id].reshape(3, 3)
+        # Rotate thrust and torque into world-frame coordinates using the live qpos quaternion
+        # (data.xmat lags by one substep after mj_step).
+        qpos_start = self.drone_model.model.jnt_qposadr[self.drone_model.drone_free_id]
+        rotation_flat = np.empty(9, dtype=float)
+        mujoco.mju_quat2Mat(rotation_flat, data.qpos[qpos_start + 3:qpos_start + 7])
+        curr_drone_rotation = rotation_flat.reshape(3, 3)
         world_force = curr_drone_rotation @ np.array([0.0, 0.0, thrust])
         world_torque = curr_drone_rotation @ body_torque
 

@@ -15,6 +15,7 @@ import mujoco
 import numpy as np
 import torch
 
+from models.SimpleModel.state_bounds import CONTROL_DT, DRONE_STATE_SIZE
 from planners.RandomShooting.evaluate import wrap
 from planners.RandomShooting.oracle import MujocoPredictor
 from planners.RandomShooting.planner import PlannerConfig, Predictor, add_cost_arguments
@@ -56,13 +57,13 @@ def metrics(episode):
         Per-link RMS angles and rates, settling status, altitude, and prediction error.
     """
     time, state, position = (episode[name] for name in ("time", "state", "position"))
-    angles = np.rad2deg(wrap(state[:, 7:9]))
-    rates = np.rad2deg(state[:, 9:11])
+    angles = np.rad2deg(wrap(state[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2]))
+    rates = np.rad2deg(state[:, DRONE_STATE_SIZE + 2:DRONE_STATE_SIZE + 4])
     tail = time >= time[-1] - 1.0 - 1e-9
     settled = ((np.abs(angles[tail]) <= 5).all() and (np.abs(rates[tail]) <= 15).all()
                and time[-1] >= 1.0 and episode["outcome"] == "time_limit")
     prediction = episode["prediction"]
-    mask = np.isfinite(prediction).all(axis=1) & np.isclose(np.diff(time), 0.1)
+    mask = np.isfinite(prediction).all(axis=1) & np.isclose(np.diff(time), CONTROL_DT)
     error = prediction[mask] - state[1:][mask]
     hover = np.array([episode["hover_thrust"], 0, 0, 0])
     non_hover = ~np.isclose(episode["action"], hover, atol=1e-6, rtol=0).all(axis=1)
@@ -98,8 +99,8 @@ def plot(groups, output, *, title="Pendulum damping with exact and learned dynam
     for row, (disturbance, controllers) in enumerate(groups.items()):
         for (label, episode), color in zip(controllers.items(), ("#737b86", "#006c72", "#ad5909")):
             time, state, position = (episode[name] for name in ("time", "state", "position"))
-            angles = np.rad2deg(wrap(state[:, 7:9]))
-            rates = np.rad2deg(state[:, 9:11])
+            angles = np.rad2deg(wrap(state[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2]))
+            rates = np.rad2deg(state[:, DRONE_STATE_SIZE + 2:DRONE_STATE_SIZE + 4])
             for col, values in enumerate((angles, rates)):
                 axes[row, col].plot(time, values[:, 0], color=color, label=label)
                 axes[row, col].plot(time, values[:, 1], color=color, linestyle="--")

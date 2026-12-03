@@ -16,7 +16,7 @@ History models collect their first k − 1 commands at hover thrust before plann
 
 The stage cost is the sum of four diagonal quadratic penalties. Each component is divided by its physical scale before squaring. Q, R, T, and U supply separate relative weights.
 
-- **State Q** weights predicted roll, pitch, wrapped yaw, world velocity, wrapped relative joint angles, and joint rates where available. The default joint angle weights are zero. The default joint rate weights are 0.036 and 0.012 for the upper and lower joints, respectively.
+- **State Q** weights predicted roll, pitch, world velocity, wrapped relative joint angles, and joint rates where available. Yaw has zero state cost for all configurations. The default joint angle weights are zero. The default joint rate weights are 0.036 and 0.012 for the upper and lower joints, respectively.
 - **Effort R** scores thrust relative to weight and body rates relative to zero.
 - **Slew T** scores changes from the previous command. At the start of each candidate, that is the last command actually applied.
 - **Displacement U** scores predicted world-frame XYZ displacement from the episode's initial position. At every replan, start from the measured position and integrate the average of each step's current and predicted world velocity. The XYZ scales are 1 m, 1 m, and 0.5 m, with equal relative weights by default.

@@ -15,11 +15,13 @@ import numpy as np
 from planners.RandomShooting.evaluate import episode_metrics, wrap
 from planners.RandomShooting.evaluate_damping import metrics as damping_metrics, plot as damping_plot, reset_disturbance
 from planners.RandomShooting.oracle import MujocoPredictor
-from planners.RandomShooting.planner import POSITION_SCALES_M, STATE_SCALES, PlannerConfig, Predictor, RandomShooting
+from planners.RandomShooting.planner import (
+    POSITION_SCALES_M, STATE_SCALES, PlannerConfig, Predictor, RandomShooting, normalize_q,
+)
 from planners.simulation import START_HEIGHT_M, make_simulator, run_episode
 from planners.BeamSearch.oracle import BeamMujocoPredictor
 from planners.BeamSearch.planner import BeamConfig, BeamSearch
-from models.SimpleModel.generate_data import ACTION_LOWER, ACTION_UPPER, reset_pose
+from models.SimpleModel.generate_data import ACTION_LOWER, ACTION_UPPER, DRONE_STATE_SIZE, reset_pose
 
 
 DISTURBANCES = (("Upper joint · 20°", (20, 0)), ("Lower joint · 30°", (0, 30)))
@@ -44,13 +46,16 @@ def realized_cost(episode, config):
     """
     s, p, a = (episode[key] for key in ("state", "position", "action"))
     s = s[1:]
-    error = np.column_stack((s[:, :2], np.arctan2(s[:, 3], s[:, 2]), s[:, 4:7],
-                             wrap(s[:, 7:9]), s[:, 9:11]))
+    error = np.column_stack((
+        s[:, :2], np.arctan2(s[:, 3], s[:, 2]), s[:, 4:DRONE_STATE_SIZE],
+        wrap(s[:, DRONE_STATE_SIZE:DRONE_STATE_SIZE + 2]),
+        s[:, DRONE_STATE_SIZE + 2:DRONE_STATE_SIZE + 4],
+    ))
     hover = np.array([episode["hover_thrust"], 0, 0, 0])
     action_scale = (np.asarray(ACTION_UPPER) - ACTION_LOWER) / 2
     delta = np.diff(np.vstack((hover, a)), axis=0)
     return float(np.mean(
-        (error / STATE_SCALES)**2 @ np.asarray(config.q)
+        (error / STATE_SCALES)**2 @ np.asarray(normalize_q(config.q))
         + ((a - hover) / action_scale)**2 @ np.asarray(config.r)
         + (delta / action_scale)**2 @ np.asarray(config.t)
         + ((p[1:] - p[0]) / POSITION_SCALES_M)**2 @ np.asarray(config.u)

@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from models.AdvancedModel2.bounds import load_episodes
-from models.AdvancedModel2.train import encode_targets, evaluate, rollout_encoded, supervised_transitions
+from models.AdvancedModel2.train import DRONE_SIZE, encode_targets, evaluate, rollout_encoded, supervised_transitions
 from models.SimpleModel.train import DynamicsMLP, Trial
 
 
@@ -34,7 +34,7 @@ def main():
     targets = encode_targets(states[:, anchor + 1:])
     horizon = targets.shape[1]
     torch.manual_seed(7)
-    model = DynamicsMLP(targets.shape[-1], (k - 1) * 7 + k * actions.shape[-1], trial).to(device)
+    model = DynamicsMLP(targets.shape[-1], (k - 1) * DRONE_SIZE + k * actions.shape[-1], trial).to(device)
     pairs, contexts = supervised_transitions(episodes["train"], k, anchor)
     current, target = pairs.unbind(dim=1)
     inputs = torch.cat((current, contexts[:, 0]), dim=-1)

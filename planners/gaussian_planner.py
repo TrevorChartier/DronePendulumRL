@@ -12,12 +12,17 @@ class SamplingConfig(PlannerConfig):
     noise: float = 0.4
     elite_fraction: float = 0.12
     temperature: float = 1.0
+    execution: int = 1
 
 
 class GaussianPlanner(RandomShooting):
+    @property
+    def execution_steps(self):
+        return self.config.execution
+
     def __init__(self, predictor, config, *args):
         super().__init__(predictor, config, *args)
-        if (config.iterations < 1 or not 0 < config.noise or not 0 < config.elite_fraction <= 1
+        if (not 1 <= config.execution <= config.horizon or config.iterations < 1 or not 0 < config.noise or not 0 < config.elite_fraction <= 1
                 or not 0 < config.temperature):
             raise ValueError("Invalid sampling distribution settings")
 
@@ -26,8 +31,8 @@ class GaussianPlanner(RandomShooting):
         cfg = self.config
         context = states, past_actions, last_action, position, target_position, reference
         mean = self.hover.repeat(cfg.horizon, 1)
-        if self.previous is not None:
-            mean[:-1] = self.previous[1:]
+        if self.previous is not None and self.execution_steps < cfg.horizon:
+            mean[:-self.execution_steps] = self.previous[self.execution_steps:]
         std = cfg.noise * self.action_scale
         for _ in range(cfg.iterations):
             noise = torch.randn((cfg.samples, cfg.horizon, 4), generator=self.generator, device=mean.device)
