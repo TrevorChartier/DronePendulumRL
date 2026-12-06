@@ -1,0 +1,12 @@
+{
+  "obs_dim": 259,
+  "priv_dim": 6,
+  "hist_len": 15,
+  "m2_range": [
+    0.0,
+    0.1
+  ],
+  "warmup_steps": 400000,
+  "finetune_steps": 4000000,
+  "elapsed_s": 2378.3
+}

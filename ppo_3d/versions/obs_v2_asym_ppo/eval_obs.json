@@ -1,0 +1,367 @@
+{
+  "starting_configs": {
+    "obs_v1_dagger_m2_24g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 2.36,
+      "p90_settle": 3.22,
+      "mean_drift_cm": 2.9723758972996164,
+      "mean_ret": 820.9429945966918,
+      "mean_cost": 0.35811401080661637
+    },
+    "obs_v2_asym_ppo_m2_24g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 2.32,
+      "p90_settle": 3.082,
+      "mean_drift_cm": 3.1840219472103555,
+      "mean_ret": 817.4275394717826,
+      "mean_cost": 0.3651449210564348
+    },
+    "v7_teacher_m2_24g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 1.9100000000000001,
+      "p90_settle": 2.5,
+      "mean_drift_cm": 2.584335775081732,
+      "mean_ret": 822.2766302491963,
+      "mean_cost": 0.3554467395016077
+    },
+    "pd_hw_m2_24g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 3.44,
+      "p90_settle": 4.18,
+      "mean_drift_cm": 4.331151362306249,
+      "mean_ret": 783.9478014000762,
+      "mean_cost": 0.4321043971998477
+    },
+    "obs_v1_dagger_m2_100g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 1.95,
+      "p90_settle": 2.562,
+      "mean_drift_cm": 3.023323294555011,
+      "mean_ret": 821.8062041984236,
+      "mean_cost": 0.35638759160315253
+    },
+    "obs_v2_asym_ppo_m2_100g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 1.8800000000000001,
+      "p90_settle": 2.502,
+      "mean_drift_cm": 3.849681351065991,
+      "mean_ret": 813.7196598706662,
+      "mean_cost": 0.3725606802586675
+    },
+    "v7_teacher_m2_100g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 1.85,
+      "p90_settle": 2.282,
+      "mean_drift_cm": 3.442403965422163,
+      "mean_ret": 818.4263369559095,
+      "mean_cost": 0.3631473260881809
+    },
+    "pd_hw_m2_100g": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 3.16,
+      "p90_settle": 3.8619999999999997,
+      "mean_drift_cm": 36.14576032747248,
+      "mean_ret": 570.4951838908103,
+      "mean_cost": 0.8590096322183796
+    }
+  },
+  "figure8": {
+    "obs_v1_dagger_m2_0g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 55.45848232938726,
+      "ret": 1009.1712667798888,
+      "cost": 0.31804788870018524,
+      "rms_cm": 13.894396083307573,
+      "max_swing": 16.25112844985754
+    },
+    "obs_v2_asym_ppo_m2_0g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 59.927954363053445,
+      "ret": 1010.9155544433975,
+      "cost": 0.31514074259433755,
+      "rms_cm": 14.25107894572667,
+      "max_swing": 14.219938882895107
+    },
+    "v7_teacher_m2_0g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 54.41848116468062,
+      "ret": 1054.3743514167923,
+      "cost": 0.24270941430534626,
+      "rms_cm": 10.21197038319847,
+      "max_swing": 15.179628435798008
+    },
+    "pd_hw_m2_0g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 58.82817826689617,
+      "ret": 1045.6953134817659,
+      "cost": 0.2571744775303904,
+      "rms_cm": 10.935890209302752,
+      "max_swing": 13.913377342832266
+    },
+    "obs_v1_dagger_m2_24g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 55.083436702400526,
+      "ret": 1015.6935012791175,
+      "cost": 0.3071774978681375,
+      "rms_cm": 13.19710420631946,
+      "max_swing": 17.463496924216468
+    },
+    "obs_v2_asym_ppo_m2_24g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 60.12758577928599,
+      "ret": 1023.6955468231208,
+      "cost": 0.29384075529479853,
+      "rms_cm": 12.857644815808843,
+      "max_swing": 15.147636436795048
+    },
+    "v7_teacher_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 54.90693478489376,
+      "ret": 1057.1441319465757,
+      "cost": 0.2380931134223736,
+      "rms_cm": 9.824006125747722,
+      "max_swing": 15.360613808912287
+    },
+    "pd_hw_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 59.00364669708659,
+      "ret": 1048.919556209581,
+      "cost": 0.2518007396506982,
+      "rms_cm": 10.5000057508145,
+      "max_swing": 13.93549706598103
+    },
+    "obs_v1_dagger_m2_50g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 54.74733984385489,
+      "ret": 1022.4982543547806,
+      "cost": 0.2958362427420326,
+      "rms_cm": 12.548015972114854,
+      "max_swing": 18.3526279656288
+    },
+    "obs_v2_asym_ppo_m2_50g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 59.4687343243662,
+      "ret": 1039.8030750274893,
+      "cost": 0.26699487495418445,
+      "rms_cm": 11.19882572388646,
+      "max_swing": 16.899693693552347
+    },
+    "v7_teacher_m2_50g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 55.46861713946733,
+      "ret": 1057.5424662458581,
+      "cost": 0.2374292229235698,
+      "rms_cm": 9.640489781018797,
+      "max_swing": 15.409797141966008
+    },
+    "pd_hw_m2_50g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 61.01755299909995,
+      "ret": 977.8766011575001,
+      "cost": 0.3702056647374999,
+      "rms_cm": 18.386384413570582,
+      "max_swing": 13.90320883230668
+    },
+    "obs_v1_dagger_m2_100g": {
+      "crashed": false,
+      "percy": false,
+      "settle": 12.0,
+      "drift_cm": 55.65306782742543,
+      "ret": 1026.0789000059212,
+      "cost": 0.28986849999013103,
+      "rms_cm": 12.145189194654373,
+      "max_swing": 17.107617718076472
+    },
+    "obs_v2_asym_ppo_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 57.93690366099653,
+      "ret": 1060.7811147365783,
+      "cost": 0.23203147543903588,
+      "rms_cm": 9.357884344689554,
+      "max_swing": 15.086684289202909
+    },
+    "v7_teacher_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 56.68936136471141,
+      "ret": 1049.3099729300243,
+      "cost": 0.25115004511662625,
+      "rms_cm": 10.114535610843179,
+      "max_swing": 16.631757228063574
+    },
+    "pd_hw_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 12.0,
+      "drift_cm": 70.15580190316425,
+      "ret": 806.1692210541246,
+      "cost": 0.656384631576459,
+      "rms_cm": 38.348396967892896,
+      "max_swing": 13.846755422302161
+    }
+  },
+  "hard_start": {
+    "obs_v1_dagger_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 3.64,
+      "drift_cm": 2.396379389169613,
+      "ret": 579.0936214974579,
+      "cost": 0.8418127570050841,
+      "rms_cm": 2.4550707237005707,
+      "max_swing": 169.14217201564105
+    },
+    "obs_v2_asym_ppo_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 2.6,
+      "drift_cm": 2.675323955167045,
+      "ret": 573.4683099400195,
+      "cost": 0.8530633801199612,
+      "rms_cm": 2.6937459155183046,
+      "max_swing": 169.14217201564105
+    },
+    "v7_teacher_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 2.04,
+      "drift_cm": 0.9680755201087002,
+      "ret": 659.437071601585,
+      "cost": 0.68112585679683,
+      "rms_cm": 1.5296215948747134,
+      "max_swing": 169.14217201564105
+    },
+    "pd_hw_m2_24g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 4.5200000000000005,
+      "drift_cm": 3.9367806275553785,
+      "ret": 478.5282016845058,
+      "cost": 1.0429435966309883,
+      "rms_cm": 3.812305630436935,
+      "max_swing": 169.14217201564105
+    },
+    "obs_v1_dagger_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 2.54,
+      "drift_cm": 2.4422966007132967,
+      "ret": 671.6282788579038,
+      "cost": 0.6567434422841925,
+      "rms_cm": 2.555909117363018,
+      "max_swing": 169.06159216485315
+    },
+    "obs_v2_asym_ppo_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 1.9000000000000001,
+      "drift_cm": 3.4455008587561857,
+      "ret": 670.8691294976104,
+      "cost": 0.6582617410047787,
+      "rms_cm": 3.592816004512421,
+      "max_swing": 169.06159216485315
+    },
+    "v7_teacher_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 1.6,
+      "drift_cm": 2.788079985722295,
+      "ret": 700.3572472962163,
+      "cost": 0.5992855054075674,
+      "rms_cm": 2.548247105162142,
+      "max_swing": 169.06159216485315
+    },
+    "pd_hw_m2_100g": {
+      "crashed": false,
+      "percy": true,
+      "settle": 4.26,
+      "drift_cm": 36.09958275635599,
+      "ret": 362.59818167257373,
+      "cost": 1.2748036366548527,
+      "rms_cm": 36.03422603247617,
+      "max_swing": 169.06159216485315
+    }
+  },
+  "stress_24g": {
+    "obs_v2_asym_ppo_voxl_imu_noise": {
+      "crashes": 0,
+      "settled": 143,
+      "med_settle": 2.56,
+      "p90_settle": 3.2,
+      "mean_drift_cm": 4.561710853266623,
+      "mean_ret": 805.8380583011144,
+      "mean_cost": 0.38832388339777146
+    },
+    "obs_v2_asym_ppo_latency_60ms": {
+      "crashes": 0,
+      "settled": 78,
+      "med_settle": 3.13,
+      "p90_settle": 6.4499999999999975,
+      "mean_drift_cm": 4.411232626930157,
+      "mean_ret": 776.6172812775595,
+      "mean_cost": 0.4467654374448811
+    },
+    "obs_v2_asym_ppo_latency_80ms_ood": {
+      "crashes": 0,
+      "settled": 10,
+      "med_settle": 6.28,
+      "p90_settle": 8.1,
+      "mean_drift_cm": 4.351795866563496,
+      "mean_ret": 746.0263890827971,
+      "mean_cost": 0.5079472218344059
+    },
+    "obs_v2_asym_ppo_drone_600g_cad": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 2.6500000000000004,
+      "p90_settle": 3.3819999999999997,
+      "mean_drift_cm": 8.37197522944193,
+      "mean_ret": 776.0604800043508,
+      "mean_cost": 0.44787903999129847
+    },
+    "obs_v2_asym_ppo_drone_740g_heavy": {
+      "crashes": 0,
+      "settled": 200,
+      "med_settle": 2.62,
+      "p90_settle": 3.282,
+      "mean_drift_cm": 7.221336060854562,
+      "mean_ret": 794.2129225286014,
+      "mean_cost": 0.41157415494279703
+    }
+  }
+}
