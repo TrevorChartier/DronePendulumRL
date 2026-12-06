@@ -40,6 +40,7 @@ from dp.env import OMEGA_MAX, OMEGA_MIN, RATE_I_LIMIT, RATE_KI
 from dp.env4 import MAX_RATE4, THRUST_MAX, DronePendulumEnv4
 
 HW_MODEL_PATH = Path(__file__).resolve().parent.parent / "assets" / "drone_pendulum_hw.xml"
+HW_LR_MODEL_PATH = Path(__file__).resolve().parent.parent / "assets" / "drone_pendulum_hw_lr.xml"
 
 # Calibrated from 2026-12-03 PX4 ULog (01_35_28.ulg, 935 g rig, 22,076 airborne samples):
 KT_HW = 4.262052e-6  # N / (rad/s)^2
@@ -114,11 +115,14 @@ class ObservableDronePendulumEnv(DronePendulumEnv4):
         m2_range: tuple[float, float] = (0.0, 0.100),
         hist_len: int = HIST_LEN,
         asymmetric_obs: bool = False,
+        model_path: str | Path | None = None,
+        low_friction: bool = False,
         **kw,
     ):
         import dp.env as _base_env
         prev_model = _base_env.MODEL_PATH
-        _base_env.MODEL_PATH = HW_MODEL_PATH
+        _base_env.MODEL_PATH = Path(model_path) if model_path is not None else HW_MODEL_PATH
+        self.low_friction = low_friction
         try:
             super().__init__(
                 traj_prob=traj_prob,
@@ -159,6 +163,11 @@ class ObservableDronePendulumEnv(DronePendulumEnv4):
         super()._episode_params()
         r = self.np_random
         if self.randomize:
+            if self.low_friction:
+                # Calibrated from 25s free-swing drop test (45 deg -> <1 deg): nominal ~0.65x CAD
+                sl = slice(self.jv, self.jv + 2)
+                self.model.dof_damping[sl] = r.uniform(0.6e-4, 3.6e-4, 2)
+                self.model.dof_frictionloss[sl] = r.uniform(0.2, 1.2, 2) * np.array([1e-3, 5e-4])
             # Match measured VOXL 2 in-flight accel noise ([0.72, 0.22, 0.33] m/s^2) + bias DR
             self.acc_noise_std = np.array([
                 r.uniform(0.15, 0.80),
@@ -167,6 +176,10 @@ class ObservableDronePendulumEnv(DronePendulumEnv4):
             ])
             self.acc_bias = r.uniform(-0.25, 0.25, 3)
         else:
+            if self.low_friction:
+                sl = slice(self.jv, self.jv + 2)
+                self.model.dof_damping[sl] = 1.95e-4
+                self.model.dof_frictionloss[sl] = [6.5e-4, 3.25e-4]
             self.acc_noise_std = np.zeros(3)
             self.acc_bias = np.zeros(3)
 

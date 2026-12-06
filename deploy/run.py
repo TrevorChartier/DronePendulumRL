@@ -78,8 +78,8 @@ def _make_link(cfg):
 
 
 def record(cfg, args):
-    """Log mocap + PX4 telemetry while the pilot flies manually. Sends no setpoints."""
-    from deploy.px4_link import world_to_ned_pose
+    """Log mocap + PX4 telemetry (including HIGHRES_IMU acc_FLU) while the pilot flies manually. Sends no setpoints."""
+    from deploy.px4_link import frd_to_flu, world_to_ned_pose
     if cfg["mocap"]["rigid_body_id"] is None:
         print("Set mocap.rigid_body_id in the config first")
         return 2
@@ -93,7 +93,8 @@ def record(cfg, args):
     fields = (["t", "mocap_frame", "mocap_age", "valid", "x", "y", "z", "qw", "qx", "qy", "qz",
                "att_age", "roll", "pitch", "yaw", "p", "q", "r", "thrust_sp", "sp_p", "sp_q", "sp_r",
                "armed", "main_mode", "rc_chancount", "rc_rssi"] + ["rc%d" % i for i in range(1, 9)]
-              + ["ekf_n", "ekf_e", "ekf_d", "ekf_vn", "ekf_ve", "ekf_vd", "vision_sent"])
+              + ["ekf_n", "ekf_e", "ekf_d", "ekf_vn", "ekf_ve", "ekf_vd", "vision_sent",
+                 "imu_age", "acc_fx", "acc_fy", "acc_fz"])
     f = open(path, "w", newline="")
     log = csv.writer(f)
     log.writerow(fields)
@@ -109,6 +110,7 @@ def record(cfg, args):
             if fwd:
                 fwd.step(now, s)
             att = link.get_attitude() if link else None
+            imu = link.get_imu() if link else None
             sp = link.get_attitude_target() if link else None
             rc = link.get_rc() if link else None
             lp = link.get_local_position() if link else None
@@ -122,6 +124,7 @@ def record(cfg, args):
             row += ([rc["chancount"], rc["rssi"]] + rc["chan"][:8] if rc else [nan] * 10)
             row += list(lp["pos_ned"]) + list(lp["vel_ned"]) if lp else [nan] * 6
             row += [link.vision_sent if link else 0]
+            row += ([round(now - imu["t"], 4)] + list(frd_to_flu(imu["acc_frd"])) if imu else [nan] * 4)
             log.writerow(row)
             rows += 1
             if now - last_print > 1.0:

@@ -1,0 +1,87 @@
+<!--
+  Hardware-targeted 3D quadrotor + passive double pendulum for ObservableResidualPPO.
+  Based on ppo_3d/versions/v7/model.xml with measured physical masses (2026-12-06):
+    - Drone (468 g) + battery (207 g) = 675 g (inertia scaled by 675/600 = 1.125 from CAD)
+    - Pendulum assembly = 262 g total with m2 = 24 g -> links = 238 g (scaled 1.02762x from CAD 231.6 g):
+        link1 = 169.15 g, link2 = 68.85 g, nominal m2 = 24.0 g
+    - Total nominal takeoff mass = 937 g (scale: 935 g)
+-->
+<mujoco model="drone_double_pendulum_3d_hw_lr">
+  <compiler angle="radian" meshdir="meshes" inertiafromgeom="false" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" density="1.225" viscosity="1.8e-5">
+    <flag contact="disable"/>
+  </option>
+
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.3 0.3 0.3"/>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <mesh name="drone" file="drone.STL"/>
+    <mesh name="upper_arm" file="upper_arm.STL"/>
+    <mesh name="lower_arm" file="lower_arm.STL"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.25 0.27 0.3" rgb2="0.32 0.34 0.37" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="8 8"/>
+  </asset>
+
+  <default>
+    <geom contype="0" conaffinity="0" group="1"/>
+    <general ctrlrange="0 6.73" gainprm="1"/>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 6" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
+    <geom name="floor" type="plane" size="6 6 0.1" material="grid"/>
+    <site name="target" pos="0 0 2" size="0.02" rgba="0.1 0.9 0.2 0.6"/>
+    <camera name="side" pos="0 -1.6 2.1" xyaxes="1 0 0 0 0.2 1"/>
+    <camera name="iso" pos="1.2 -1.2 2.6" xyaxes="0.707 0.707 0 -0.3 0.3 0.9"/>
+
+    <body name="drone" pos="0 0 2">
+      <freejoint name="drone_free"/>
+      <inertial pos="-0.00004145292 0.00001528421 0.00230668360" mass="0.675"
+                fullinertia="0.00241039942874404 0.00424342702919045 0.00612088770911919 -0.00002118549417056 -0.00000060857797380 -0.00000033990475565"/>
+      <geom name="drone_mesh" type="mesh" mesh="drone" rgba="0.89 0.89 0.89 1"/>
+      <site name="imu" pos="0 0 0" size="0.005" rgba="0 1 0 0"/>
+      <camera name="chase" pos="-0.9 -0.9 0.5" xyaxes="0.707 -0.707 0 0.25 0.25 0.93" mode="trackcom"/>
+
+      <!-- Motor sites (body frame). Spin: s=+1 CCW reaction for 1,2; -1 for 3,4. -->
+      <site name="m1" pos=" 0.13 -0.095 0.0195" size="0.01" rgba="1 0.3 0.3 1"/>
+      <site name="m2" pos="-0.13  0.095 0.0195" size="0.01" rgba="0.3 0.3 1 1"/>
+      <site name="m3" pos=" 0.13  0.095 0.0195" size="0.01" rgba="1 0.3 0.3 1"/>
+      <site name="m4" pos="-0.13 -0.095 0.0195" size="0.01" rgba="0.3 0.3 1 1"/>
+
+      <body name="link1" pos="0 0 -0.041" quat="0.5 0.5 0.5 0.5">
+        <joint name="joint1" type="hinge" axis="0 0 1" damping="0"/>
+        <inertial pos="0 -0.06122088993 0.00224349809" mass="0.16915"
+                  fullinertia="0.000458624 0.000100335 0.000371388 6.716e-12 -2.140e-13 -0.000001018"/>
+        <geom name="upper_arm_mesh" type="mesh" mesh="upper_arm" rgba="0.75 0.75 0.75 1"/>
+        <site name="pivot1" pos="0 0 0" size="0.004"/>
+        <body name="link2" pos="0 -0.1 0">
+          <joint name="joint2" type="hinge" axis="0 0 1" damping="0"/>
+          <inertial pos="0 -0.0375 0" mass="0.06885"
+                    fullinertia="0.000089899 0.000005749 0.000091374 0 0 0"/>
+          <geom name="lower_arm_mesh" type="mesh" mesh="lower_arm" rgba="0.75 0.75 0.75 1"/>
+          <site name="pivot2" pos="0 0 0" size="0.004"/>
+          <site name="tip" pos="0 -0.075 0" size="0.006" rgba="0.9 0.3 0.2 1"/>
+          <!-- m2: measured tip payload = 24 g (randomized by env during training) -->
+          <body name="m2" pos="0 -0.075 0">
+            <inertial pos="0 0 0" mass="0.024" diaginertia="1.38e-6 1.38e-6 1.38e-6"/>
+            <geom name="m2_geom" type="sphere" size="0.012" rgba="0.9 0.3 0.2 1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <sensor>
+    <accelerometer name="imu_accel" site="imu"/>
+  </sensor>
+
+  <actuator>
+    <general name="m1" site="m1" gear="0 0 1 0 0  0.01358"/>
+    <general name="m2" site="m2" gear="0 0 1 0 0  0.01358"/>
+    <general name="m3" site="m3" gear="0 0 1 0 0 -0.01358"/>
+    <general name="m4" site="m4" gear="0 0 1 0 0 -0.01358"/>
+  </actuator>
+</mujoco>
