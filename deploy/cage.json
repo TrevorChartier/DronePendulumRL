@@ -4,6 +4,7 @@
     "multicast": false,
     "rigid_body_id": 73,
     "up_axis": "z",
+    "yaw_offset_deg": 180.0,
     "local_ip": "192.168.1.103"
   },
   "px4": {
