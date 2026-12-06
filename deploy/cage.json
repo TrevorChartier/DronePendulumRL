@@ -1,0 +1,31 @@
+{
+  "mocap": {
+    "server_ip": "192.168.1.105",
+    "multicast": false,
+    "rigid_body_id": 73,
+    "up_axis": "z",
+    "local_ip": "192.168.1.103"
+  },
+  "px4": {
+    "url": "udpin:127.0.0.1:14551"
+  },
+  "vehicle": {
+    "mass_kg": 0.935,
+    "hover_throttle": 0.275,
+    "max_throttle": 0.60,
+    "thrust_model": "px4_rpm",
+    "kt_real": 4.262052e-6,
+    "thr_mdl_fac": 0.90,
+    "rpm_min": 2000.0,
+    "rpm_max": 12000.0
+  },
+  "controller": {
+    "type": "ppo",
+    "policy_path": "deploy/policies/obs_v2_asym_ppo.npz",
+    "rate_hz": 50.0
+  },
+  "trajectory": {
+    "name": "hover",
+    "hold_s": 3.0
+  }
+}
