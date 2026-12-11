@@ -1,0 +1,10 @@
+{
+  "name": "ppo_res_full_hw",
+  "preview": true,
+  "residual": 0.5,
+  "warmup_steps": 300000,
+  "finetune_steps": 6000000,
+  "n_envs": 24,
+  "lr": 0.00015,
+  "elapsed_s": 726.5
+}

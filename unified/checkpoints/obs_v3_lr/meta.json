@@ -1,0 +1,13 @@
+{
+  "model_xml": "assets/drone_pendulum_hw_lr.xml",
+  "pendulum_axis": "body_X (swings left-right in body Y-Z)",
+  "calibrated_friction_scale": 0.65,
+  "m2_range": [
+    0.0,
+    0.06
+  ],
+  "traj_prob": 0.25,
+  "warmup_steps": 250000,
+  "finetune_steps": 2600000,
+  "elapsed_s": 1467.6
+}

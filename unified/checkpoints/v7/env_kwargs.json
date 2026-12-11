@@ -1,0 +1,1 @@
+{"traj_prob": 0.5, "obs_pos_clip": 2.0, "recover_reward": true, "boundary": 10.0, "w_vel": 0.5, "preview": true, "swing_ref_acc": true, "path_rest_prob": 0.5, "residual": 0.5}

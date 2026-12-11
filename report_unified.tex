@@ -1,0 +1,324 @@
+\documentclass{article}
+
+%\usepackage{corl_2023} % Use this for the initial submission.
+\usepackage[final]{corl_2023} % Uncomment for the camera-ready ``final'' version.
+%\usepackage[preprint]{corl_2023} % Uncomment for pre-prints (e.g., arxiv); This is like ``final'', but will remove the CORL footnote.
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+% Empty figure slot: replace with \includegraphics once the image exists.
+\newcommand{\figslot}[2]{\fbox{\parbox[c][#2][c]{#1}{\centering\small\textcolor{gray}{[figure to be added]}}}}
+
+\title{Deep RL-based Control of a Quadrotor with a Double Pendulum Payload}
+
+\author{
+  Aashish Dhanani\\
+  Robotics Institute\\
+  Carnegie Mellon University\\
+  \texttt{aashishd@andrew.cmu.edu} \\
+  \And
+  Percy Wu\\
+  Robotics Institute\\
+  Carnegie Mellon University\\
+  \texttt{percyw@andrew.cmu.edu} \\
+  \And
+  Rian Borah\\
+  Robotics Institute\\
+  Carnegie Mellon University\\
+  \texttt{rborah@andrew.cmu.edu} \\
+  \AND
+  Shayaan Shaikh\\
+  Robotics Institute\\
+  Carnegie Mellon University\\
+  \texttt{shayaans@andrew.cmu.edu} \\
+  \And
+  Trevor Chartier\\
+  Robotics Institute\\
+  Carnegie Mellon University\\
+  \texttt{tchartie@andrew.cmu.edu} \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study reinforcement learning and optimal control for a quadrotor carrying a passive double-pendulum payload, an underactuated, strongly nonlinear system where payload reaction forces complicate stabilization and tracking. We build a single hardware-calibrated 3D MuJoCo simulator of a ModalAI Starling 2 Max carrying a left--right two-link pendulum---incorporating weighed masses, drop-test bearing friction, calibrated propulsion, asymmetric motor lag, a PX4-like body-rate PI loop, and command latency---and benchmark nine controllers across four families: PD and geometric trackers, full-state and Kalman-filtered linear MPC, full-state and drone-only model-based RL (MBRL) with cross-entropy planning, and direct, residual, and drone-only PPO. On 200 randomized point-settling starts, full-state MBRL settles all 200 fastest (1.42\,s median), ahead of full-state linear MPC (198/200, 1.55\,s), full-state residual PPO (200/200, 2.18\,s), and direct PPO (199/200, 2.40\,s, 1 crash). Drone-only variants without link sensors---MBRL (2.32\,s), KF linear MPC (200/200, 2.44\,s), and deployed residual PPO (2.56\,s)---all settle nearly twice as fast as geometric (4.22\,s) and PD (4.40\,s) tracking. On figure-eight and waypoint tracking, linear MPC is tightest (0.61--0.66 / 0.35--0.40\,cm), ahead of geometric (0.98/1.03\,cm), full-state MBRL (6.27/2.05\,cm), and full-state residual PPO (9.17/5.11\,cm), while residual PPO is the only controller settling hard starts across the full 0--100\,g unmodeled-mass sweep. On the real Starling 2 Max, drone-only residual PPO tracked a figure-eight for 97\,s at 9.1\,cm horizontal RMS error, matching geometric tracking (8.8\,cm) and trailing linear MPC (3.2\,cm). With the pendulum inverted, only link-observing controllers balanced it, and only after removing latency and relaxing motor and rate limits.
+\end{abstract}
+
+\keywords{Reinforcement Learning, Aerial Manipulation, Underactuated Systems}
+
+%===============================================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+Suspended-load transport is important for aerial delivery, construction, and search-and-rescue. Adding a second passive hinged link introduces a second coupled swing mode that the vehicle cannot actuate directly, so damping oscillations requires temporarily trading vehicle position accuracy for corrective horizontal acceleration. We study how model-free RL (PPO), model-based RL (MBRL), linear MPC, and classical tracking trade off settling speed, path tracking, unmodeled-mass robustness, and sensor observability, and how drone-only controllers transfer to hardware.
+
+PPO learns the vehicle--payload coupling directly from nonlinear rollouts, and wrapping a learned correction around a cascaded PD prior (residual PPO) lets the prior handle nominal flight while the policy focuses on swing damping and mass adaptation. MBRL instead fits a history-conditioned dynamics model and plans online with the cross-entropy method (CEM). Our contributions are: (1)~a single hardware-calibrated 3D MuJoCo simulator (\texttt{HW-LR}) unifying nine controllers across classical, linear MPC, MBRL, and PPO families---paired by full-state versus drone-only observability---under identical starts and metrics; (2)~empirical comparisons showing that full-state MBRL and linear MPC damp fastest, linear MPC tracks tightest, drone-only payload-aware controllers nearly halve settling time over payload-unaware baselines, and residual PPO gives the strongest reliability and mass generalization among model-free policies; (3)~autonomous flights of drone-only residual PPO, KF linear MPC, and geometric tracking on a ModalAI Starling 2 Max; and (4)~an inverted-pendulum stress test showing that controller rankings reverse when the payload is unstable and that actuation bandwidth sets the feasibility boundary.
+
+%===============================================================================
+
+\section{Related Work}
+\label{sec:related_work}
+
+\textbf{Suspended-load control.}
+Geometric controllers treat a quadrotor with a single taut cable as a differentially flat hybrid system with stability guarantees~\citep{sreenath2013geometric}, and dynamic programming has generated swing-free trajectories for single suspended loads~\citep{palunko2012trajectory}. Our payload has two rigid hinged links with bearing friction, introducing two coupled swing modes and mass-dependent dynamics.
+
+\textbf{Learning for aerial control.}
+Hwangbo et al.~\citep{hwangbo2017control} mapped state directly to rotor commands with neural networks, and Faust et al.~\citep{faust2017automated} learned swing-free cargo trajectories. Most closely related is ROVERFLY~\citep{kim2025roverfly}, which trained PPO with history observations and domain randomization~\citep{peng2018simtoreal} for a single cable-suspended payload; we adopt its body-rate interface and history-based drone-only design for a two-link pendulum.
+
+\textbf{Method foundations.}
+We use PPO~\citep{schulman2017ppo} in Stable-Baselines3~\citep{raffin2021sb3}, MuJoCo~\citep{todorov2012mujoco}, residual RL~\citep{johannink2019residual,silver2018residual}, DAgger~\citep{ross2011dagger} with asymmetric actor--critic fine-tuning~\citep{pinto2018asymmetric}, one-step neural dynamics~\citep{nagabandi2018neural,chua2018pets} with CEM planning~\citep{rubinstein1999cem}, geometric SE(3) tracking~\citep{lee2010geometric,mellinger2011minimum}, and offset-free linear MPC~\citep{rawlings2017mpc,pannocchia2003offset}.
+
+%===============================================================================
+
+\section{Problem Formulation and System}
+\label{sec:system}
+
+\textbf{System and interface.}
+A 3D quadrotor carries two parallel-hinged passive links. The objective is to hold a target position or track a reference vehicle trajectory while damping link swing; all tracking errors measure vehicle position, not payload tip position. We denote vehicle position and velocity by $\mathbf{p},\mathbf{v}$, body-to-world rotation by $R$, body angular velocity by $\boldsymbol{\omega}=[p,q,r]^\top$, and relative joint angles by $\theta_1,\theta_2$ ($\theta_2$ relative to link~1). Every controller outputs normalized actions $\mathbf{a}\in[-1,1]^4$ at 50\,Hz ($\Delta t = 0.02$\,s), mapped identically to PX4-style collective thrust $T = 7.5(a_0+1)\in[0,15]$\,N and FLU body rates $a_{1:3}$ scaled by $[100,100,60]^\circ$/s in a $z$-up world frame.
+
+\textbf{Unified hardware-calibrated simulator (\texttt{HW-LR}).}
+All simulation training, linearization, planning, and evaluation share one calibrated MuJoCo model (\texttt{drone\_pendulum\_hw\_lr.xml}) built from our SolidWorks CAD export and rescaled to weighed hardware masses (Sec.~\ref{sec:deployment}): 675\,g vehicle+battery, 169.15\,g upper link (100\,mm, including fixed $m_1$), 68.85\,g lower link (75\,mm), and 24\,g nominal tip mass $m_2$ (937\,g total). Both hinges lie along body $+x$, so links swing left--right in the body $y$--$z$ plane as on hardware. Physics runs at 500\,Hz (\texttt{implicitfast}) with drop-test bearing friction (Sec.~\ref{sec:deployment}). Between the 50\,Hz command and the rotors, \texttt{HW-LR} models a 1-step (20\,ms) latency queue, a PX4-like body-rate PI loop ($\mathrm{BW}=[20,20,10]$\,s$^{-1}$, $K_I=[10,10,4]$\,s$^{-2}$, integrator clamp $\pm 0.3$\,rad), a torque-preserving mixer capped at 4.04\,N/rotor ($0.6\times$ max thrust), and the calibrated Starling D0012 rotor dynamics ($k_T = 4.262\times 10^{-6}$\,N/(rad/s)$^2$, 2000--12000\,RPM, 55\,ms spin-up / 85\,ms spin-down).
+
+\textbf{Observability.}
+We pair full-state and drone-only variants across linear MPC, MBRL, and residual PPO. Full-state controllers read $(\theta_{1:2},\dot{\theta}_{1:2})$ directly; drone-only controllers observe only vehicle pose, velocity, gyro, past actions, and (for PPO) IMU specific force, inferring the payload from its reaction on the drone. Because motion capture frequently dropped the link markers in flight, all deployed flights run drone-only.
+
+\begin{figure}[t]
+  \centering
+  \figslot{0.47\linewidth}{3.8cm}\hfill
+  \figslot{0.47\linewidth}{3.8cm}
+  \caption{Left: Starling 2 Max with the left--right double pendulum (body $+x$ hinge axis). Right: CAD-derived MuJoCo model. \textit{[Hardware photo and render to be added.]}}
+  \label{fig:system}
+\end{figure}
+
+%===============================================================================
+
+\section{Control Methods}
+\label{sec:methods}
+
+\subsection{Classical Controllers}
+\label{sec:classical}
+
+\textbf{PD and geometric baselines.}
+The pendulum-unaware cascaded PD tracker uses nominal mass $m=0.937$\,kg without integral action: $\mathbf{a}_{\mathrm{des}} = -2.5(\mathbf{p}-\mathbf{p}_{\mathrm{ref}}) - 2.5(\mathbf{v}-\mathbf{v}_{\mathrm{ref}}) + \mathbf{a}_{\mathrm{ref}} + \mathbf{g}$, $T = m\,\mathbf{a}_{\mathrm{des}}\cdot R\mathbf{e}_3$, roll/pitch rates $6\,(R^\top(R\mathbf{e}_3\times \mathbf{a}_{\mathrm{des}}/\|\mathbf{a}_{\mathrm{des}}\|))_{x,y}$, and zero yaw rate. The SE(3) geometric tracker~\citep{lee2010geometric} uses gains $k_p=(4,4,6)$, $k_d=(3,3,4)$, $k_R=(6,6,3)$, $35^\circ$ tilt clamp, and minimum-snap jerk feedforward~\citep{mellinger2011minimum}, with rate-loop inversion disabled since both \texttt{HW-LR} and PX4 run inner rate loops.
+
+\textbf{Linear MPC.}
+We linearize one 20\,ms step of \texttt{HW-LR} about hover by central finite differences (with Coulomb friction zeroed and motor lag averaged). The 27-D state holds 16 rigid-body/joint states (position, attitude rotvec, $\theta_{1:2}$, and rates), 4 normalized rotor speeds, 3 rate-loop integrators, and the 4-D delayed previous command, augmented with a 6-DoF constant disturbance on $(\mathbf{v},\boldsymbol{\omega})$ for offset-free tracking~\citep{pannocchia2003offset}. Measurements are rotated into the initial heading frame $\psi_0$ so arbitrary initial yaws are handled cleanly. Each step solves
+\begin{equation}
+\min_{\mathbf{u}_{0:N-1}} \sum_{k=1}^{N} \|\mathbf{x}_k-\mathbf{x}^{\mathrm{ref}}_k\|^2_{Q} + \|\mathbf{x}_N-\mathbf{x}^{\mathrm{ref}}_N\|^2_{P} + \sum_{k=0}^{N-1}\|\mathbf{u}_k-\mathbf{u}^{\mathrm{ref}}_k\|^2_{R} + \|\mathbf{u}_k-\mathbf{u}_{k-1}\|^2_{S}
+\quad \text{s.t. } \mathbf{u}_{\min}\le \mathbf{u}_k \le \mathbf{u}_{\max},
+\end{equation}
+with $N=45$ (0.90\,s), Bryson-rule weights~\citep{bryson1975applied}, LQR terminal cost $P$, move blocking (60 variables), flatness preview, and exact physical bounds, solved via accelerated projected gradient in NumPy. Two observer modes share this QP: \textbf{full-state MPC} anchors all 16 rigid-body/link states to ground truth while estimating actuator/disturbance states; \textbf{drone-only KF MPC} runs the deployed steady-state Kalman filter from vehicle position, attitude, and gyro only. On hardware, MPC adds linear drag (0.17\,s$^{-1}$) and hands off to the geometric tracker if tilt $>20^\circ$ or error $>0.4$\,m.
+
+\subsection{Model-Based Reinforcement Learning}
+\label{sec:mbrl}
+
+\textbf{Learned dynamics.}
+Because 20\,ms latency, 55/85\,ms motor lag, and rate-loop integrators make single-step rigid states partially observable, we fit history-conditioned residual MLPs ($3\times 256$ SiLU, normalized inputs and state-delta MSE) on 200k train / 20k val / 20k test prefixes from \texttt{HW-LR} (60\% uniform random commands, 40\% correlated random walks around hover to excite sustained rotor/integrator transients). \textbf{Full-state MBRL} (14-D state, $k=4$ history = 80\,ms) achieves 0.0063 test 1-step normalized RMSE (0.055 at 5 steps, 0.130 at 10 steps). \textbf{Drone-only MBRL} (10-D drone state, $k=5$ = 100\,ms) predicts the next drone state plus calibrated world-frame left--right pendulum swing energy (privileged training label only), reaching 0.063 1-step drone RMSE (0.135 combined).
+
+\textbf{Planning.}
+Both models plan online with CEM~\citep{rubinstein1999cem} (96 samples, 4 iterations, 12\% elites, noise 0.30, $\gamma=0.98$), minimizing attitude, velocity, rate, position, effort, slew, and pendulum energy/joint costs (plus interval-averaged acceleration error during tracking). Horizons and weights were tuned per model on 12 held-out seeds disjoint from evaluation (winning horizons: $H=30$ / 0.60\,s full-state, $H=25$ / 0.50\,s drone-only).
+
+\subsection{Standalone PPO and Residual Control}
+\label{sec:ppo}
+
+\textbf{Architecture and observations.}
+All PPO policies are $2\times 256$ tanh MLPs trained with Stable-Baselines3 ($n_{\mathrm{steps}}=512$, batch 4096, 5 epochs, $\gamma=0.99$, $\lambda=0.95$). Direct PPO maps a 35-D full-state observation (2\,m-clipped position error, velocity error, reference acceleration, $R$, $\boldsymbol{\omega}$, $\sin/\cos\theta_{1:2}$, $\dot{\theta}_{1:2}$, and two prior actions) directly to $\mathbf{a}_t\in[-1,1]^4$. Full-state residual PPO appends 0.25/0.50\,s position preview and $\mathbf{a}_{\mathrm{PD},t}$ (45-D) and applies $\mathbf{a}_t = \mathrm{clip}(\mathbf{a}_{\mathrm{PD},t} + 0.5\,\pi_\eta(\mathbf{o}_t), -1, 1)$. Deployed drone-only residual PPO (\texttt{obs\_v3\_lr}) uses the same residual law with a 259-D yaw-invariant body-FLU observation: 15 steps (0.30\,s) of body velocity, gravity vector, gyro, IMU specific force, and prior action, plus 19-D body tracking/preview context and $\mathbf{a}_{\mathrm{PD}}$.
+
+\textbf{Reward and \texttt{HW-LR} training.}
+Per-step reward is $r = 2 - c_p - 0.5\|\mathbf{v}-\mathbf{v}_{\mathrm{ref}}\| - \sum_i(1-\hat{\mathbf{d}}_i\cdot\mathbf{d}_i) - 0.03\|\boldsymbol{\omega}_{\mathrm{links}}\|^2 - 0.02(\omega_x^2+\omega_y^2) - 0.1\omega_z^2 - 0.5(1-\cos\psi_{\mathrm{tilt}}) - 0.3\|\mathbf{a}_t-\mathbf{a}_{t-1}\|^2$, where $c_p = 1.5\min(\|\mathbf{e}_p\|,2)+0.3\max(\|\mathbf{e}_p\|-2,0)$, $\mathbf{d}_i$ is link~$i$'s direction, and $\hat{\mathbf{d}}_i$ aligns with $\mathbf{g}-\mathbf{a}_{\mathrm{ref}}$; floor contact, flipping, or 10\,m drift terminates with $-50$. Domain randomization spans $m_2\in[0,60]$\,g, masses/inertias ($\pm 10\%$), per-rotor thrust ($0.90\text{--}1.08\times$), motor $\tau$ (40--70 / 70--100\,ms), rate gains ($\pm 30\%$), friction ($0.2\text{--}1.2\times$ CAD), latency (0--60\,ms), and sensor noise. Full-state direct and residual PPO were initialized from earlier front--back policies (40--60M steps) via an exact orthogonal $R_z(+90^\circ)$ permutation preserving $\theta_{1:2},\dot{\theta}_{1:2}$ identically, followed by critic warmup and 6M (residual) or 10M (direct) fine-tuning steps (50\% hover, 50\% random paths) in \texttt{HW-LR}. Drone-only \texttt{obs\_v3\_lr} was distilled via DAgger~\citep{ross2011dagger} with an auxiliary link-state head, rotated to left--right, and fine-tuned 2.85M steps with asymmetric PPO (25\% paths, measured VOXL~2 IMU noise/bias); we evaluate the exact deployed checkpoint unmodified.
+
+%===============================================================================
+
+\section{Hardware Deployment}
+\label{sec:deployment}
+
+\textbf{Platform and calibration.}
+We deployed on a ModalAI Starling 2 Max carrying 3D-printed 100/75\,mm links on 608-2RS bearings (937\,g weighed takeoff mass: 468\,g frame, 207\,g battery, 262\,g left--right pendulum with $m_2=24$\,g). A hand-held drop test ($\theta_1=45^\circ$, $\theta_2=0^\circ$ decaying to $\pm 1^\circ$ in $\sim 25$\,s) identified bearing friction as $1.95\times 10^{-4}$\,N$\cdot$m$\cdot$s/rad viscous damping and $[6.5, 3.25]\times 10^{-4}$\,N$\cdot$m Coulomb loss ($0.65\times$ CAD). Fitting 22{,}076 airborne PX4 ESC RPM samples corrected the thrust constant from $3.965\times 10^{-6}$ to $k_T = 4.262\times 10^{-6}$\,N/(rad/s)$^2$.
+
+\textbf{Runtime stack and deployed controllers.}
+OptiTrack Motive streams pose at 120+\,Hz over dedicated 5\,GHz unicast Wi-Fi (1.2--8.2\,ms median latency). All controllers run onboard the VOXL~2 at 50\,Hz in Python~3.6 / NumPy / \texttt{pymavlink}, pinned to big Cortex-A77 cores (2.06\,ms mean step, zero overruns), sending thrust and FRD body-rate setpoints to PX4. We flew three drone-only controllers on hover and a 1.0\,m $\times$ 0.5\,m figure-eight (12\,s period, $\le 0.37$\,m/s): the SE(3) geometric tracker, 27-state KF linear MPC, and \texttt{obs\_v3\_lr} residual PPO. MBRL was not deployed because 96-sample CEM rollouts exceeded the VOXL~2 20\,ms CPU budget.
+
+%===============================================================================
+
+\section{Experimental Setup and Metrics}
+\label{sec:evaluation}
+
+\textbf{Unified simulation benchmarks.}
+All nine controllers (Table~\ref{tab:conditions}) are evaluated in nominal \texttt{HW-LR} ($m_2=24$\,g, $0.65\times$ friction, 20\,ms latency, zero observation noise) on three shared tests:
+(1)~\emph{Point settling:} 200 shared starts (\texttt{starting\_configs.csv}), uniform in $x,y\in\pm 1$\,m ($z=5$\,m), $\mathbf{v}\in\pm 1$\,m/s, roll/pitch $\pm 30^\circ$, yaw $[0,360)^\circ$, $\theta_1\in\pm 50^\circ$, $\theta_2\in\pm 120^\circ$, $\dot{\theta}_{1:2}\in\pm 60^\circ$/s, zero body rates; 8\,s horizon, target at start. A run settles once $|e_{x,y,z}|<0.10$\,m and $|\text{roll}|,|\text{pitch}|,|\theta_1|,|\theta_2|<5^\circ$ hold continuously through $t=8$\,s (heading excluded); crashes count floor contact or divergence.
+(2)~\emph{Trajectory tracking:} 10 deterministic starts/path (at rest, zero attitude, $\theta_{1,2}\sim\mathcal{U}(-10^\circ,10^\circ)$, $\dot{\theta}_{1,2}\sim\mathcal{U}(-11.5^\circ,11.5^\circ)$/s), 15\,s runs, reporting full-run 3D position RMSE and mean max link swing on a 5\,s figure-eight ($0.5\sin s,\,0.25\sin 2s,\,0$\,m, 2\,s ramp-in) and three 2\,s minimum-jerk waypoints through $(0.5,0,0)$, $(0.5,0.5,0.3)$, and origin.
+(3)~\emph{Mass mismatch:} sweeping unmeasured $m_2\in\{0,24,60,100\}$\,g on 15\,s figure-eight RMSE and 10\,s hard-start settling ($\theta_1=50^\circ, \theta_2=120^\circ$).
+
+\begin{table}[t]
+\centering
+\caption{Controllers benchmarked in the unified \texttt{HW-LR} simulator ($^\dagger$flown on hardware).}
+\label{tab:conditions}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llll}
+\toprule
+Method & Pendulum state & Preview / Horizon & Model / Training in \texttt{HW-LR} \\
+\midrule
+PD tracker & ignored & feedforward & nominal 937\,g, no integral \\
+Geometric tracker$^\dagger$ & ignored & jerk feedforward & nominal 937\,g, SE(3) flatness \\
+Linear MPC (full / KF$^\dagger$) & measured / KF & 0.90\,s ($N=45$) & 27-state linearization + disturbance obs. \\
+MBRL + CEM (full / obs) & measured / energy & 0.60 / 0.50\,s & $k=4$ / $k=5$ MLPs on 200k prefixes \\
+Direct PPO (full state) & measured & feedforward & $R_z(90^\circ)$ init + 10M steps DR \\
+Residual PPO (full / obs$^\dagger$) & measured / 15-step & 0.25 / 0.50\,s & $R_z(90^\circ)$ + 6M / DAgger + 2.85M asym.\ PPO \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Hardware protocol.}
+A safety pilot took off, engaged OFFBOARD mode, and later retook manual control. Each controller hovered 3\,s at the engage origin before executing hover or the 12\,s figure-eight. Motion-capture errors are reported from 5\,s post-engage across $\ge 35$\,s of figure-eight flight per controller, with zero crashes or aborts.
+
+%===============================================================================
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Point Settling and Trajectory Tracking}
+\label{sec:point_results}
+\label{sec:tracking_results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/sim_point.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/sim_traj.png}
+  \caption{Unified \texttt{HW-LR} benchmark across all nine controllers. Left: share of 200 starts settled over 8\,s. Right: 15\,s 3D position RMSE (log scale, mean $\pm$ std over 10 starts/path). $^*$Deployed \texttt{obs\_v3\_lr}.}
+  \label{fig:point}
+  \label{fig:traj}
+\end{figure}
+
+\textbf{Point settling.}
+Fig.~\ref{fig:point} (left) and Table~\ref{tab:sim} reveal three clear tiers. First, among \emph{full-state} controllers, MBRL + CEM settles all 200/200 starts fastest (1.42\,s median, 1.90\,s p90, zero crashes), closely followed by full-state linear MPC (198/200, 1.55\,s, zero crashes) and full-state residual PPO (200/200, 2.18\,s, zero crashes), while direct PPO settles 199/200 at 2.40\,s with one floor crash. Heading-aligned MPC eliminates yaw-offset failures; its only two misses (configs 116 and 131) combine $\sim 30^\circ$ tilt with near-inverted folded links ($|\theta_1+\theta_2|>154^\circ$), where injecting raw nonlinear angles into the hover-linearized model causes lateral divergence. Second, \emph{drone-only} payload-aware controllers pay a 0.38--0.90\,s observability penalty yet still settle $1.7\text{--}1.9\times$ faster than unaware baselines with zero crashes: drone-only MBRL (199/200, 2.32\,s), KF linear MPC (200/200, 2.44\,s), and deployed \texttt{obs\_v3\_lr} (199/200, 2.56\,s). Notably, KF MPC outperforms full-state MPC on settling rate (200/200 vs.\ 198/200) because filtering link estimates from zero prevents over-reaction to $>150^\circ$ initial deflections. Third, \emph{unaware baselines} (geometric 4.22\,s, PD 4.40\,s) settle 199/200 reliably but depend mostly on bearing friction.
+
+\textbf{Trajectory tracking.}
+Fig.~\ref{fig:traj} (right) and Table~\ref{tab:sim} show that explicit lag modeling and flatness preview dominate tracking. Both linear MPC modes achieve sub-centimeter RMSE (0.61--0.66\,cm figure-eight, 0.35--0.40\,cm waypoints) and minimal swing ($11.7^\circ$--$13.1^\circ$ figure-eight). The geometric tracker ranks second on vehicle error (0.98/1.03\,cm) via jerk feedforward, at higher swing ($17.9^\circ$/$19.4^\circ$). Among learned controllers, full-state MBRL tracks best (6.27/2.05\,cm, $9.8^\circ$ waypoint swing), beating PD on both accuracy and swing. Full-state residual PPO reaches 9.17/5.11\,cm ($17.1^\circ$ swing), ahead of direct PPO (12.78/8.04\,cm, $24.2^\circ$) and drone-only MBRL (14.68/4.06\,cm). Deployed \texttt{obs\_v3\_lr} reaches 17.50/11.33\,cm on this fast 5\,s path, reflecting its hover-weighted training mix (25\% paths for the slower 12\,s cage trajectory).
+
+\begin{table}[t]
+\centering
+\caption{Unified \texttt{HW-LR} simulation comparison (Fig.~\ref{fig:point}). Settling: 200 starts, 8\,s. Tracking: 10 starts/path, 15\,s, 3D RMSE in cm (mean max link swing); zero tracking crashes across all methods.}
+\label{tab:sim}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Method & Settled & Med.\ settle [s] & Crashes & Figure-eight [cm] (swing) & Waypoints [cm] (swing) \\
+\midrule
+PD tracker & 199/200 & 4.40 & 0 & 8.89 (18.4$^\circ$) & 2.91 (14.6$^\circ$) \\
+Geometric tracker$^\dagger$ & 199/200 & 4.22 & 0 & 0.98 (17.9$^\circ$) & 1.03 (19.4$^\circ$) \\
+Linear MPC (full state) & 198/200 & 1.55 & 0 & \textbf{0.61} (\textbf{11.7$^\circ$}) & 0.40 (\textbf{9.8$^\circ$}) \\
+Linear MPC (drone-only KF)$^\dagger$ & \textbf{200/200} & 2.44 & 0 & 0.66 (13.1$^\circ$) & \textbf{0.35} (10.6$^\circ$) \\
+MBRL + CEM (full state) & \textbf{200/200} & \textbf{1.42} & 0 & 6.27 (13.9$^\circ$) & 2.05 (\textbf{9.8$^\circ$}) \\
+MBRL + CEM (drone-only) & 199/200 & 2.32 & 0 & 14.68 (17.4$^\circ$) & 4.06 (11.2$^\circ$) \\
+Direct PPO (full state) & 199/200 & 2.40 & 1 & 12.78 (24.2$^\circ$) & 8.04 (17.7$^\circ$) \\
+Residual PPO (full state) & \textbf{200/200} & 2.18 & 0 & 9.17 (17.1$^\circ$) & 5.11 (15.9$^\circ$) \\
+Residual PPO (drone-only)$^\dagger$ & 199/200 & 2.56 & 0 & 17.50 (17.6$^\circ$) & 11.33 (11.8$^\circ$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablations, Robustness, and Inverted Pendulum}
+\label{sec:robustness}
+
+\textbf{Residual prior and observability.}
+In matched \texttt{HW-LR} dynamics (Table~\ref{tab:sim}), wrapping PPO around PD removes direct PPO's crash (0 vs.\ 1), speeds settling (2.18 vs.\ 2.40\,s), cuts figure-eight/waypoint RMSE by 28\%/36\%, and lowers swing ($17.1^\circ$ vs.\ $24.2^\circ$). Comparing full-state versus drone-only variants shows residual PPO suffers the smallest settling loss when dropping link sensors (+0.38\,s vs.\ +0.89\,s for MPC and +0.90\,s for MBRL), and \texttt{obs\_v3\_lr} maintained zero crashes/aborts in 24-state software-in-the-loop replay with measured VOXL~2 IMU noise.
+
+\textbf{Unmodeled tip-mass sweep.}
+In Table~\ref{tab:robustness}, PD and geometric tracking without integral action degrade up to 32.3\,cm and 13.0\,cm at $m_2=100$\,g and fail to settle hard starts at 0\,g and 100\,g. Linear MPC's disturbance observer maintains $\le 1.4$\,cm tracking across 0--100\,g and fast hard-start settling at 24--100\,g, missing only 0\,g within 10\,s. Full-state residual PPO stays invariant at 8.7--9.7\,cm across all masses (including unseen 100\,g) and is the \textbf{only} method settling the hard start at all four masses (2.46--3.02\,s).
+
+\begin{table}[t]
+\centering
+\caption{Unmodeled tip-mass sweep in \texttt{HW-LR} (nominal 24\,g). Cells report 15\,s figure-eight RMSE [cm] / 10\,s hard-start ($\theta_1=50^\circ,\theta_2=120^\circ$) settle [s] (``--'' = unsettled in 10\,s; zero crashes).}
+\label{tab:robustness}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+Controller & $m_2 = 0$\,g & $m_2 = 24$\,g (nom.) & $m_2 = 60$\,g & $m_2 = 100$\,g \\
+\midrule
+PD tracker & 12.8 / -- & 8.9 / 5.52 & 17.4 / -- & 32.3 / -- \\
+Geometric tracker & 4.2 / -- & 1.0 / 5.46 & 6.2 / 7.08 & 13.0 / -- \\
+Linear MPC (full state) & \textbf{0.6} / -- & \textbf{0.6} / \textbf{2.06} & \textbf{0.6} / \textbf{1.48} & \textbf{0.9} / \textbf{1.52} \\
+Linear MPC (drone-only KF) & 0.8 / -- & 0.7 / 4.06 & 0.9 / 4.54 & 1.4 / 3.86 \\
+Residual PPO (full state) & 9.7 / \textbf{2.46} & 9.1 / 2.80 & 8.7 / 3.02 & 8.7 / 2.92 \\
+Residual PPO (drone-only) & 19.3 / -- & 17.5 / 3.24 & 15.2 / 2.94 & 13.8 / 3.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Inverted double pendulum.}
+Flipping the links upright above the drone (pivot 6\,cm above origin, tip 23.5\,cm) yields a controllable equilibrium whose unstable mode $e$-folds in $\sim 70$\,ms. At realistic limits (55/85\,ms motors, 0--60\,ms latency, $100^\circ$/s rates), no method balanced it from $\pm 2^\circ$ starts. Removing latency and relaxing motors to 11/17\,ms and rates to $\pm 344^\circ$/s (keeping the 15\,N cap) enabled full-state balancing over 30 runs of 60\,s (Fig.~\ref{fig:inverted}): direct PPO balanced 30/30 runs (and 30/30 with 1--2\,N pushes at $t=2$\,s), residual PPO balanced 22/30, and re-linearized MPC balanced 19/30 (all survivors $<1^\circ$ RMS link angle), whereas MBRL and drone-only PPO fell within 1\,s.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/inv_survival.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/inv_push.png}
+  \caption{Inverted pendulum with relaxed actuation. Left: share of 30 runs balanced ($<30^\circ$) over 60\,s. Right: runs surviving a 0.1\,s sideways push at $t=2$\,s. Vanilla PPO is direct PPO.}
+  \label{fig:inverted}
+\end{figure}
+
+\subsection{Hardware Results}
+\label{sec:hardware_results}
+
+\begin{table}[t]
+\centering
+\caption{Hardware flights (6--7 Dec 2026), motion-capture errors from 5\,s post-engage. Hover spans separate engagements.}
+\label{tab:hardware}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llcccc}
+\toprule
+Task & Controller & Horiz.\ RMS [cm] & Horiz.\ max [cm] & Height RMS [cm] & Heading $\Delta\psi$ [$^\circ$] \\
+\midrule
+Hover & Geometric & 1.2--8.0 & 1.6--9.1 & 1.1--2.8 & $<1$ \\
+Hover & Linear MPC & \textbf{1.6--1.9} & \textbf{3.0--3.8} & \textbf{0.3--0.5} & $<0.5$ \\
+Hover & Residual PPO (drone-only) & 5.9--10.2 & 7.7--11.2 & 3.6--5.4 & 9--19 \\
+Figure-8 & Geometric (39\,s) & 8.8 & 15.8 & 1.6 & 0.7 \\
+Figure-8 & Linear MPC (76\,s) & \textbf{3.2} & \textbf{7.6} & \textbf{0.5} & 0.8 \\
+Figure-8 & Residual PPO (97\,s) & 9.1 & 19.0 & 5.5 & 91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three deployed drone-only controllers flew hover and the 12\,s figure-eight with zero crashes or aborts (Table~\ref{tab:hardware}, Fig.~\ref{fig:hardware}), preserving the simulation tracking ranking. Linear MPC tracked tightest ($<2$\,cm hover, 3.2\,cm figure-eight). Drone-only residual PPO flew the longest run (7.3 laps / 97\,s at 9.1\,cm horizontal RMS), closely matching geometric tracking (8.8\,cm over 2.5 laps), though lacking integral and heading terms caused a 5--8\,cm hover offset and $91^\circ$ yaw drift. Earlier flights on 6 December with a front--back policy (115.8\,s across 5 engagements) exposed the physical left--right axis; retraining \texttt{obs\_v3\_lr} then cut roll-rate std up to $3\times$ within 6\,s (e.g., 0.31 to 0.10\,rad/s). Link angles are omitted on hardware because Motive dropped the link markers during swing.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/hw_figure8.png}
+  \caption{Real-drone figure-eight paths and 1\,s moving-average horizontal error from 5\,s post-engage.}
+  \label{fig:hardware}
+\end{figure}
+
+%===============================================================================
+
+\section{Discussion, Limitations, and Future Directions}
+\label{sec:discussion}
+
+\textbf{What drove performance.}
+Three design choices mattered most: (1)~explicitly modeling actuator latency and motor lag (27-state augmentation in MPC, $k=4\text{--}5$ histories in MBRL), enabling 0.0063 one-step MBRL error, 1.42\,s settling, and sub-centimeter sim / 3.2\,cm hardware MPC tracking; (2)~wrapping PPO around a PD prior, eliminating direct PPO's crash while preserving mass invariance across 0--100\,g; and (3)~offset-free disturbance estimation in linear MPC for mass robustness without domain randomization.
+
+\textbf{Hanging versus inverted regimes and failure modes.}
+Because the hanging payload is open-loop stable, structure and history help: full-state MBRL (1.42\,s), MPC (1.55\,s), and residual PPO (2.18\,s) lead, with drone-only variants close behind (2.32--2.56\,s). Still, full-state linear MPC diverged on two starts with $|\theta_1+\theta_2|>154^\circ$ (avoided by KF MPC's filtered link estimates), direct PPO crashed once, and hover-weighted \texttt{obs\_v3\_lr} lagged on the fast 5\,s figure-eight. Conversely, when inverted ($70$\,ms unstable $e$-folding), the ranking flipped (Fig.~\ref{fig:inverted}): direct PPO led (30/30), while residual PPO's PD prior resisted moving away from the target to catch the links (22/30), MPC struggled on initial transients (19/30), and multi-step rollout/estimation errors defeated MBRL and drone-only policies. In both regimes, actuation bandwidth sets what any controller can achieve.
+
+\textbf{Limitations and future work.}
+While all hanging-pendulum simulations now share one realistic \texttt{HW-LR} plant, caveats remain: single training seeds per policy, $R_z(90^\circ)$ warm-starting for full-state PPO, zero structural mismatch for MPC in simulation (3.2\,cm on hardware vs.\ 0.66\,cm in sim), MBRL's CPU cost preventing onboard 50\,Hz execution, and short hardware flights without reliable link sensing or mass/push tests. Key next steps are lightweight hinge encoders or improved markers for in-flight swing measurement, integral and yaw-hold terms in PPO, nonlinear/hybrid MPC for extreme deflections, and policy distillation or compiled rollouts to run MBRL onboard.
+
+%===============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We evaluated nine classical, optimal-control, MBRL, and PPO controllers in one hardware-calibrated 3D quadrotor--double-pendulum simulator and validated three drone-only controllers on a ModalAI Starling 2 Max. Full-state MBRL + CEM settled 200 randomized starts fastest (1.42\,s), ahead of full-state linear MPC (1.55\,s) and residual PPO (2.18\,s), while drone-only MBRL, KF MPC, and deployed residual PPO all nearly halved settling time relative to unaware tracking. Linear MPC achieved the tightest tracking in both simulation (0.61--0.66\,cm) and flight (3.2\,cm), whereas residual PPO offered the best model-free reliability and unmodeled-mass robustness and flew 97\,s autonomously on hardware (9.1\,cm RMS).
+
+%===============================================================================
+
+\bibliography{example}
+
+\end{document}

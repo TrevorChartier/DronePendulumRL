@@ -1,0 +1,2 @@
+# Large regenerable dataset (330 MB; regenerate via `python unified/mbrl_data.py`)
+checkpoints/mbrl_hw_prefixes.npz
