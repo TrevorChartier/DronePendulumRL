@@ -118,6 +118,21 @@ class MinJerkWaypoints(object):
         return RefPoint(p0 + s * d, d * ds / T, d * dds / T**2, d * ddds / T**3, self.yaw, 0.0)
 
 
+# `run --trajectory NAME`: sizes and speeds checked in simulation with the pendulum.
+PRESETS = {
+    "hover": {"name": "hover", "hold_s": 3.0},
+    "circle": {"name": "circle", "radius": 0.4, "period": 8.0, "hold_s": 5.0, "ramp_time": 4.0},
+    "figure8": {"name": "figure8", "width": 1.0, "height": 0.5, "period": 12.0, "hold_s": 5.0, "ramp_time": 4.0},
+}
+
+
+def extent(traj, seconds=60.0, dt=0.02):
+    """(min corner, max corner, peak speed) of a trajectory, relative to the engage point."""
+    refs = [traj(k * dt) for k in range(int(seconds / dt))]
+    p = np.array([r.pos for r in refs])
+    return p.min(axis=0), p.max(axis=0), max(float(np.linalg.norm(r.vel)) for r in refs)
+
+
 def make(cfg):
     """Build a trajectory from the config's "trajectory" section."""
     name = cfg.get("name", "hover")

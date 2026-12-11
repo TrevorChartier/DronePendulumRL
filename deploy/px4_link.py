@@ -4,8 +4,7 @@ Reads: HEARTBEAT (armed, OFFBOARD), ATTITUDE (attitude and gyro body rates, FRD)
        LOCAL_POSITION_NED (PX4's own position estimate, for monitoring).
 Sends: SET_ATTITUDE_TARGET in its rates-only form (type_mask 128): normalized collective
        thrust (0..1) and body rates in PX4's FRD body frame;
-       VISION_POSITION_ESTIMATE: the mocap pose for PX4's EKF2 (what MAVROS vision_pose
-       sends), so PX4's own position mode and failsafes have a position source.
+       ODOMETRY: the mocap pose for PX4's EKF2, so PX4's own position mode and failsafes have a position source.
 
 It never arms the drone or changes its flight mode: the pilot does both from the RC
 transmitter, so a human can always take control back.
@@ -22,7 +21,7 @@ import time
 import numpy as np
 
 # PX4 speaks MAVLink 2; pymavlink defaults to MAVLink 1, which drops extension fields
-# (e.g. VISION_POSITION_ESTIMATE.covariance). Must be set before pymavlink is imported.
+# (e.g. ODOMETRY.quality). Must be set before pymavlink is imported.
 os.environ.setdefault("MAVLINK20", "1")
 
 PX4_MAIN_MODE_OFFBOARD = 6
@@ -32,7 +31,11 @@ MSG_ID_ATTITUDE = 30
 MSG_ID_LOCAL_POSITION_NED = 32
 MSG_ID_RC_CHANNELS = 65
 MSG_ID_ATTITUDE_TARGET = 83
+MSG_ID_HIGHRES_IMU = 105
 MAV_CMD_SET_MESSAGE_INTERVAL = 511
+MAV_FRAME_BODY_FRD = 12
+MAV_FRAME_LOCAL_FRD = 20
+MAV_ESTIMATOR_TYPE_VISION = 2     # PX4 sends type MOCAP to a topic EKF2 doesn't read
 _T = np.diag([1.0, -1.0, -1.0])   # z-up/FLU <-> NED/FRD (same matrix both ways)
 
 
@@ -66,6 +69,37 @@ def world_to_ned_pose(pos, quat_wxyz):
     return p, np.array([roll, pitch, yaw])
 
 
+class BootClock(object):
+    """Maps PX4's boot timestamps (time_boot_ms) to this computer's time.monotonic().
+
+    Arrival times can't show that a message was held up on the way: on 2026-12-06
+    ATTITUDE reached us up to 2 s late while looking fresh. The smallest (arrival - boot
+    time) seen is the clock offset plus the quickest trip, so a message's sample time is
+    boot time + that offset, and anything held up shows its real age. The offset may
+    creep up by `drift` s/s to follow clock drift. A delay present in every message since
+    connecting can't be seen this way.
+    """
+
+    def __init__(self, drift=2e-4):
+        self.drift = float(drift)
+        self.offset = None
+        self._last_rx = None
+        self._last_boot = None
+
+    def sample_time(self, time_boot_ms, t_rx):
+        boot = 1e-3 * time_boot_ms
+        if boot <= 0.0:                         # sender gives no timestamp
+            return t_rx
+        if self._last_boot is not None and boot < self._last_boot - 10.0:
+            self.offset = None                  # PX4 rebooted: its clock restarted
+        if self.offset is None:
+            self.offset = t_rx - boot
+        else:
+            self.offset = min(self.offset + self.drift * max(0.0, t_rx - self._last_rx), t_rx - boot)
+        self._last_rx, self._last_boot = t_rx, boot
+        return boot + self.offset
+
+
 class PX4Link(object):
     """Background MAVLink reader plus a setpoint sender.
 
@@ -89,7 +123,11 @@ class PX4Link(object):
         self.armed = False
         self.offboard = False
         self.last_heartbeat = None
+        # In these dicts t is when PX4 took the sample (see BootClock), not when it arrived.
+        self.clock = BootClock()
+        self.max_attitude_delay = 0.0
         self.attitude = None      # dict(t, rpy_frd, rates_frd)
+        self.imu = None           # dict(t, acc_frd): specific force, -9.81 on z at rest
         self.local_position = None   # dict(t, pos_ned, vel_ned) from PX4's EKF2
         self.attitude_target = None  # dict(t, thrust, rates_frd): PX4's own setpoint
         self.rc = None               # dict(t, chancount, rssi, chan[18] in us)
@@ -123,6 +161,7 @@ class PX4Link(object):
         if self.target_system is None:
             raise RuntimeError("no PX4 heartbeat on %s within %.0f s" % (self.url, timeout))
         self._request_interval(MSG_ID_ATTITUDE, self.telemetry_hz)
+        self._request_interval(MSG_ID_HIGHRES_IMU, self.telemetry_hz)
         self._request_interval(MSG_ID_LOCAL_POSITION_NED, 10.0)
         self._request_interval(MSG_ID_ATTITUDE_TARGET, 50.0)
         self._request_interval(MSG_ID_RC_CHANNELS, 10.0)
@@ -148,22 +187,33 @@ class PX4Link(object):
         self.sent += 1
 
     def send_vision(self, pos_world, quat_wxyz, t_sample):
-        """Forward one mocap pose to PX4's EKF2 as VISION_POSITION_ESTIMATE (NED).
+        """Forward one tracked mocap pose to PX4's EKF2 as ODOMETRY (call only if tracked).
 
-        Covariance is marked unknown (NaN) so EKF2 uses its EKF2_EVP_NOISE /
+        Not VISION_POSITION_ESTIMATE: it has no quality field, PX4 reads that as 0, and the
+        VOXL's EKF2_EV_QMIN = 1 then makes EKF2 drop every pose without an error.
+        The frame is LOCAL_FRD, not NED, because Motive's +X isn't north: EKF2 then takes
+        its heading from mocap instead of the magnetometer.
+        Velocity and covariances are NaN (unknown), so EKF2 uses its EKF2_EVP_NOISE /
         EKF2_EVA_NOISE parameters. The timestamp is the pose's arrival time.
         """
-        p, rpy = world_to_ned_pose(pos_world, quat_wxyz)
-        cov = [float("nan")] + [0.0] * 20
-        self.master.mav.vision_position_estimate_send(
-            int(t_sample * 1e6), float(p[0]), float(p[1]), float(p[2]),
-            float(rpy[0]), float(rpy[1]), float(rpy[2]), cov)
+        p = flu_to_frd(pos_world)
+        w, x, y, z = (float(v) for v in quat_wxyz)
+        nan = float("nan")
+        self.master.mav.odometry_send(
+            int(t_sample * 1e6), MAV_FRAME_LOCAL_FRD, MAV_FRAME_BODY_FRD,
+            float(p[0]), float(p[1]), float(p[2]), [w, x, -y, -z],
+            nan, nan, nan, nan, nan, nan, [nan] * 21, [nan] * 21,
+            0, MAV_ESTIMATOR_TYPE_VISION, 100)
         self.vision_sent += 1
 
     # ------------------------------------------------------------------- rx
     def get_attitude(self):
         with self._lock:
             return None if self.attitude is None else dict(self.attitude)
+
+    def get_imu(self):
+        with self._lock:
+            return None if self.imu is None else dict(self.imu)
 
     def get_local_position(self):
         with self._lock:
@@ -195,33 +245,42 @@ class PX4Link(object):
 
     def _rx(self):
         while not self._stop.is_set():
-            msg = self.master.recv_match(type=["HEARTBEAT", "ATTITUDE", "LOCAL_POSITION_NED",
+            msg = self.master.recv_match(type=["HEARTBEAT", "ATTITUDE", "HIGHRES_IMU", "LOCAL_POSITION_NED",
                                                "ATTITUDE_TARGET", "RC_CHANNELS"],
                                          blocking=True, timeout=0.2)
             if msg is None:
                 continue
+            t_rx = time.monotonic()
             if msg.get_type() == "HEARTBEAT":
                 self._on_heartbeat(msg)
-            elif msg.get_srcSystem() != self.target_system:
                 continue
-            elif msg.get_type() == "LOCAL_POSITION_NED":
+            if (msg.get_srcSystem(), msg.get_srcComponent()) != (self.target_system, self.target_component):
+                continue
+            if msg.get_type() == "HIGHRES_IMU":         # time_usec is also time since boot
+                t = self.clock.sample_time(1e-3 * msg.time_usec, t_rx)
                 with self._lock:
-                    self.local_position = {"t": time.monotonic(),
+                    self.imu = {"t": t, "acc_frd": np.array([msg.xacc, msg.yacc, msg.zacc])}
+                continue
+            t = self.clock.sample_time(msg.time_boot_ms, t_rx)
+            if msg.get_type() == "LOCAL_POSITION_NED":
+                with self._lock:
+                    self.local_position = {"t": t,
                                            "pos_ned": np.array([msg.x, msg.y, msg.z]),
                                            "vel_ned": np.array([msg.vx, msg.vy, msg.vz])}
             elif msg.get_type() == "ATTITUDE_TARGET":
                 with self._lock:
-                    self.attitude_target = {"t": time.monotonic(), "thrust": float(msg.thrust),
+                    self.attitude_target = {"t": t, "thrust": float(msg.thrust),
                                             "rates_frd": np.array([msg.body_roll_rate,
                                                                    msg.body_pitch_rate,
                                                                    msg.body_yaw_rate])}
             elif msg.get_type() == "RC_CHANNELS":
                 chans = [getattr(msg, "chan%d_raw" % i) for i in range(1, 19)]
                 with self._lock:
-                    self.rc = {"t": time.monotonic(), "chancount": int(msg.chancount),
+                    self.rc = {"t": t, "chancount": int(msg.chancount),
                                "rssi": int(msg.rssi), "chan": chans}
             else:
                 with self._lock:
-                    self.attitude = {"t": time.monotonic(),
+                    self.max_attitude_delay = max(self.max_attitude_delay, t_rx - t)
+                    self.attitude = {"t": t,
                                      "rpy_frd": np.array([msg.roll, msg.pitch, msg.yaw]),
                                      "rates_frd": np.array([msg.rollspeed, msg.pitchspeed, msg.yawspeed])}

@@ -16,8 +16,14 @@ DEFAULTS = {
         "command_port": 1510,
         "data_port": 1511,
         "rigid_body_id": None,            # the drone's Streaming ID in Motive
+        "link1_id": None,                 # LINK1 rigid body Streaming ID (optional)
+        "link2_id": None,                 # LINK2 rigid body Streaming ID (optional)
+        "hinge_axis": [0.0, 1.0, 0.0],    # bearing axis in the parent body frame (CAD: +y; real drone: +x)
+        "link1_zero": None,               # LINK1-in-drone orientation at q1 = 0 (calibrate-links)
+        "link2_zero": None,               # LINK2-in-LINK1 orientation at q2 = 0 (calibrate-links)
         "up_axis": "z",                   # Motive streaming Up Axis: "z" or "y"
         "yaw_offset_deg": 0.0,
+        "drone_offset": None,             # drone body frame in its Motive rigid body (calibrate-body)
         "natnet_version": None,           # e.g. [4, 0]; None = ask the server
     },
     "px4": {
@@ -33,13 +39,17 @@ DEFAULTS = {
     },
     "vehicle": {
         "mass_kg": None,                  # weighed, with the payload attached
-        "hover_throttle": None,           # PX4 MPC_THR_HOVER
+        "hover_throttle": None,           # PX4 thrust setpoint in steady hover (0.285 flown at 0.935 kg)
         "min_throttle": 0.05,             # floor so a command never stops the motors in the air
         "max_throttle": 1.0,              # uncapped: the drone is thrust-limited (~1.8x hover)
         "max_body_rate": 3.0,             # rad/s clamp on commanded rates
         "g": 9.81,
     },
     "controller": {
+        "type": "geometric",              # geometric | ppo (Percy's policy) | mpc; or run --controller
+        "mpc_model": "deploy/models/mpc_hw.npz",      # from scripts/build_deploy_mpc.py
+        "policy_path": "deploy/policies/obs_v3_lr.npz",
+        "imu_timeout_s": 0.1,             # ppo: assume gravity only if the accelerometer is older than this
         "rate_hz": 50.0,
         # about half the simulator gains for first flights
         "kp": [2.0, 2.0, 3.0],
@@ -62,6 +72,7 @@ DEFAULTS = {
         "fence_max": [1.0, 1.0, 0.8],
         "abort_tilt_deg": 35.0,
         "mocap_timeout_s": 0.3,           # abort if the newest pose is older than this
+        "px4_timeout_s": 0.3,             # abort if PX4's newest attitude is older than this
         "abort_grace_s": 0.5,
         "level_gain": 2.0,                # 1/s, roll/pitch levelling during an abort
     },

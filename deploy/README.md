@@ -25,8 +25,9 @@ What's tested:
   mocap and a PX4 stand-in. It holds hover within 2 cm, tracks a 0.3 m circle within
   5 cm, and aborts correctly when mocap drops out.
 
-**Nothing has been tested on hardware or against a real Motive stream yet.** The NatNet
-parser follows the protocol layout but has only seen synthetic packets.
+**First flights, 2026-12-06:** hover with the pendulum attached, 44 s under control over 7
+engagements (longest 12 s), no aborts. After the first 4 s it held position to 5 cm rms
+horizontally and 3 cm vertically. Only hover has been flown, not the trajectories.
 
 ## How it behaves
 
@@ -39,11 +40,14 @@ parser follows the protocol layout but has only seen synthetic packets.
 - **No arming or mode changes:** it never arms the drone or changes PX4's mode.
 - **Safety:**
   - **Outside the fence** (`fence_min` / `fence_max`, relative to the origin): it holds
-    at the nearest point inside.
-  - **Abort** (mocap older than 300 ms, rigid body lost, or tilt over 35°): it
-    levels the drone using PX4's attitude for 0.5 s, then stops sending setpoints so
+    the fence boundary on the axes that are outside, and the reference on the others.
+  - **Abort** (mocap or PX4's attitude older than 300 ms, rigid body lost, or tilt over
+    35°): it levels the drone using PX4's attitude (mocap's if PX4's is late) for 0.5 s, then stops sending setpoints so
     PX4's offboard-loss failsafe (`COM_OBL_RC_ACT`) takes over. An abort stays latched
     until the pilot leaves OFFBOARD.
+  - **PX4 data age** comes from PX4's own timestamps, not arrival times. On 2026-12-06
+    attitude reached the code up to 2 s late while `voxl-camera-server` kept crashing.
+    `check-px4` prints the current age and the worst delay: run it before each flight.
   - **Ctrl+C:** stops sending, which triggers the same failsafe.
   - **Every change is announced.** Each change of state prints a banner the moment it
     happens: ABORT in red with a terminal bell, HOLD and warnings in yellow. It gives
@@ -58,6 +62,8 @@ parser follows the protocol layout but has only seen synthetic packets.
   (`THR_MDL_FAC`); check the hover throttle in flight.
 - **Frames:**
   - The world is z-up with yaw 0 along Motive's +x.
+  - The controller holds the heading it has when engaged; it doesn't turn to yaw 0.
+    Trajectories still move along Motive's axes, not the nose.
   - The body frame is FLU (x forward, y left, z up). Rates sent to PX4 are FRD:
     `(p, −q, −r)`.
   - Create the rigid body in Motive with the drone level and facing Motive's +x. If it
@@ -71,7 +77,8 @@ parser follows the protocol layout but has only seen synthetic packets.
 2. **Motive:**
    - Streaming on, with Local Interface set to `192.168.1.7`, and the up axis Z (or set
      `"up_axis": "y"`).
-   - Transmission multicast (or unicast, with `"multicast": false`).
+   - Transmission **Unicast**, with `"multicast": false`. Multicast works, but the cage
+     router can stop forwarding it to the drone; the client then rejoins within ~0.12 s.
    - Note the drone rigid body's Streaming ID.
 3. **VOXL:** turn on local MAVLink for onboard apps. In
    `/etc/modalai/voxl-vision-hub.conf`, set `"en_localhost_mavlink_udp": true`, then run
@@ -110,6 +117,33 @@ python3 -m deploy.run run --config deploy/cage.json --send        # props off, t
 3. **Props on, tethered, `"name": "hover"`:** pilot ready on the switch.
 4. **Then free hover**, then a slow `circle` (larger `period`) or `figure8`.
 
+For flight, start it with `deploy/flight.sh start --send` on the drone, so losing SSH or
+WiFi doesn't stop it. `flight.sh watch` follows the output; `flight.sh stop` ends it, only
+after landing.
+
+Never arm while holding the drone with props on. Step 2 can be skipped if the dry run's
+commands have been checked against hand tilts in all four directions (done 2026-12-06).
+
+Pick the controller with `--controller geometric|ppo|mpc`. `ppo` is Percy's drone-only residual
+policy `obs_v3_lr` (from branch ObservableResidualPPO), trained on hover, circles and
+figure-8s. It doesn't hold its heading (it drifts ~2 deg/s) and has no integral action, so
+expect a steady offset of several cm. It needs PX4's accelerometer (HIGHRES_IMU): without
+it, it won't engage, and losing it in flight aborts.
+
+`mpc` is the linear MPC with a Kalman filter (`mpc.py`). Its model includes the pendulum,
+PX4's rate loop, motor lag and delay, and it estimates steady pushes (off-centre battery)
+and cancels them. It hands over to the geometric controller, with a yellow banner, if the
+drone tilts over 20 deg, turns 25 deg off its heading, gets 0.4 m from the path or leaves
+the fence; it stays off until the pilot switches out. After changing the model or weights,
+rebuild its matrices on a laptop: `python scripts/build_deploy_mpc.py`. Its link-angle
+estimates didn't match mocap in real flights, so it is tuned to hardly use them.
+
+Pick a path with `--trajectory hover|circle|figure8`, and its speed with `--period`
+(seconds per lap). It hovers for `hold_s` after engaging, then repeats the path until the
+pilot switches out. `run` refuses a path that comes within 15 cm of the fence.
+- `figure8`: 1.0 m along Motive x by 0.5 m along y, centred on the engage point, 12 s.
+- `circle`: 0.4 m radius, 8 s, starting at its edge and reaching 0.8 m toward -x.
+
 Logs: one CSV per run in `log_dir` (default `runs/deploy/`). It records every input and
 output at 50 Hz.
 
@@ -117,12 +151,16 @@ output at 50 Hz.
 
 The cage has no VIO, so PX4's EKF2 has no position source of its own. `record` and
 `run` therefore send each fresh, tracked mocap pose to PX4 as
-`VISION_POSITION_ESTIMATE` at `px4.forward_hz` (default 50 Hz). This is what MAVROS
-`vision_pose` does. Turn it off with `--no-forward-mocap` or `"forward_mocap": false`.
+`ODOMETRY` at `px4.forward_hz` (default 50 Hz). `VISION_POSITION_ESTIMATE` doesn't work
+on this drone: it has no quality field, and `EKF2_EV_QMIN = 1` makes EKF2 silently drop
+poses of quality 0. Turn it off with `--no-forward-mocap` or `"forward_mocap": false`.
 - **Why it's on by default:** it's what lets PX4's position mode, and a controlled Land
   on RC loss (`NAV_RCL_ACT = 3`, at `MPC_LAND_SPEED = 0.2 m/s`), work at all. Without
   it, PX4 can only do an uncontrolled Descend.
-- **Frame:** NED, with North = Motive +X, so heading 0 means nose along +X.
+- **Frame:** local FRD, x = Motive +X, so heading 0 means nose along +X. EKF2 takes its
+  heading from mocap, not the magnetometer, while poses arrive.
+- **Don't stop the program in flight:** forwarding stops with it, and PX4 soon loses its
+  position. Switch out of OFFBOARD and land first.
 - **Noise:** covariance is marked unknown, so EKF2 uses its `EKF2_EVP_NOISE` and
   `EKF2_EVA_NOISE` parameters.
 - **Result:** PX4's position mode and position-based failsafes get a position source.
@@ -137,7 +175,12 @@ Before relying on it:
   vision input. Keep it off for cage flights.
 - **Delay:** tune `EKF2_EV_DELAY` by comparing PX4's and mocap's attitude.
 
+## Onboard CPU
+
+`deploy.run` moves itself to the VOXL 2's fast cores (4-7). On the slow ones the 50 Hz
+loop ran at 40 Hz and PX4 data looked up to 259 ms old; on the fast ones it holds
+50.0 Hz and 25 ms. The camera, VIO and ToF services are disabled on the drone.
+
 ## Not done yet
 
-- The payload-aware controllers (MPC, Kalman filter) need the inner-loop model
-  re-identified for PX4 first.
+- The MPC doesn't use the measured link angles: Motive loses the links for most of a flight.
