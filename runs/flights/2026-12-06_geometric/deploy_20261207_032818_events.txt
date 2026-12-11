@@ -1,0 +1,41 @@
+03:28:18  t=0.00s  INFO: READY
+        Mocap and PX4 data OK; streaming a hover setpoint at the current position.
+        Pilot may switch to the autonomous (OFFBOARD) position when hovering steadily.
+03:29:10  t=52.50s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:29:18  t=60.80s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:29:28  t=70.40s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:29:37  t=79.01s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:30:05  t=107.30s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:30:17  t=119.60s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:30:58  t=160.30s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:30:58  t=160.52s  WARN: SAFETY HOLD: outside fence
+        Cause:  outside the fence (relative to the engage point): z = -0.31 m, beyond -0.30 m
+        Action: holding at the nearest point inside the fence; trajectory paused.
+03:30:58  t=160.70s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:31:09  t=171.61s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:31:16  t=178.49s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:31:20  t=182.49s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:31:20  t=182.59s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.
+03:31:49  t=211.19s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+03:31:56  t=218.69s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.

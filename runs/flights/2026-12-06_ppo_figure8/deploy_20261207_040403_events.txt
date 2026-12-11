@@ -1,0 +1,8 @@
+04:04:03  t=0.00s  INFO: READY
+        Mocap and PX4 data OK; streaming a hover setpoint at the current position.
+        Pilot may switch to the autonomous (OFFBOARD) position when hovering steadily.
+04:05:07  t=63.70s  INFO: ENGAGED: controller in control
+        Origin set at the current position. Hovering for 5.0 s, then trajectory 'figure8'.
+04:06:43  t=160.39s  INFO: DISENGAGED
+        PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+        Any hold or abort is cleared. Control is with the pilot.

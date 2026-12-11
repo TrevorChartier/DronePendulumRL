@@ -1,6 +1,7 @@
 # Virtual Environment
 *venv/
-runs/
+runs/*
+!runs/flights/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

@@ -1,0 +1,46 @@
+{
+  "mocap": {
+    "server_ip": "192.168.1.7",
+    "multicast": false,
+    "rigid_body_id": 3,
+    "up_axis": "z",
+    "local_ip": "192.168.1.56",
+    "link1_id": 2,
+    "link2_id": 1,
+    "yaw_offset_deg": 0.0,
+    "hinge_axis": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "drone_offset": [
+      0.003093,
+      -0.045482,
+      0.051786,
+      -0.997617
+    ],
+    "link1_zero": [
+      0.029901,
+      0.017437,
+      0.008654,
+      0.999363
+    ],
+    "link2_zero": [
+      0.346832,
+      -0.107952,
+      0.040049,
+      -0.930833
+    ]
+  },
+  "px4": {
+    "url": "udpin:127.0.0.1:14551"
+  },
+  "vehicle": {
+    "mass_kg": 0.935,
+    "hover_throttle": 0.285
+  },
+  "trajectory": {
+    "name": "hover",
+    "hold_s": 3.0
+  }
+}

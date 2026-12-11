@@ -1,0 +1,723 @@
+running on the fast CPU cores: 4, 5, 6, 7
+mocap forwarding to PX4's EKF2: ON
+logging to runs/deploy/deploy_20261207_032818.csv (safety events: runs/deploy/deploy_20261207_032818_events.txt)
+Ctrl+C stops: streaming stops and PX4's failsafe takes over
+mode: SEND   trajectory: hover   rigid body: 3
+safety: mocap timeout 300 ms, PX4 timeout 300 ms, abort tilt 35 deg, fence [-1.0, -1.0, -0.3] .. [1.0, 1.0, 0.8] m (from engage point)
+
+==================================================================================
+ READY  [t = 0.00 s]
+  Mocap and PX4 data OK; streaming a hover setpoint at the current position.
+  Pilot may switch to the autonomous (OFFBOARD) position when hovering steadily.
+==================================================================================
+
+   0.0s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 0
+   0.5s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 0
+   1.0s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 13 ms  rates from px4  overruns 0
+   1.5s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 0
+   2.0s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 11 ms  rates from px4  overruns 0
+   2.6s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 15 ms  rates from px4  overruns 0
+   3.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 13 ms  rates from px4  overruns 0
+   3.6s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 0
+   4.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 0
+   4.6s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 0
+   5.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 8 ms  rates from px4  overruns 0
+   5.6s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 11 ms  rates from px4  overruns 0
+   6.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 12 ms  rates from px4  overruns 0
+   6.6s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 16 ms  rates from px4  overruns 0
+   7.2s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 10 ms  rates from px4  overruns 0
+   7.7s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 0
+   8.2s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 0
+   8.7s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 15 ms  rates from px4  overruns 0
+   9.2s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 0
+   9.7s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 0
+  10.2s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  10.7s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 0
+  11.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 0 ms  rates from px4  overruns 0
+  11.8s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 0
+  12.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 0
+  12.8s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  13.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 0
+  13.8s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 13 ms  rates from px4  overruns 0
+  14.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 0
+  14.9s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 15 ms  rates from px4  overruns 0
+  15.4s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 14 ms  rates from px4  overruns 0
+  15.9s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 11 ms  rates from px4  overruns 0
+  16.4s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 15 ms  rates from px4  overruns 0
+  16.9s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 15 ms  rates from px4  overruns 0
+  17.4s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 0
+  17.9s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  18.5s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 14 ms  rates from px4  overruns 0
+  19.0s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 15 ms  rates from px4  overruns 0
+  19.5s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 8 ms  rates from px4  overruns 0
+  20.0s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  20.5s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 0
+  21.0s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 12 ms  rates from px4  overruns 0
+  21.5s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 15 ms  rates from px4  overruns 0
+  22.0s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 6 ms  rates from px4  overruns 0
+  22.6s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 0
+  23.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 0
+  23.6s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 2 ms  rates from px4  overruns 0
+  24.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 0
+  24.6s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 7 ms  rates from px4  overruns 0
+  25.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  25.6s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 0
+  26.1s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 5 ms  rates from px4  overruns 0
+  26.6s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 0
+  27.2s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  27.7s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 4 ms  rates from px4  overruns 0
+  28.2s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 5 ms  rates from px4  overruns 0
+  28.7s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 4 ms  rates from px4  overruns 0
+  29.2s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 0
+  29.7s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 0
+  30.2s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 0
+  30.8s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 5 ms  rates from px4  overruns 0
+  31.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 4 ms  rates from px4  overruns 0
+  31.8s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 6 ms  rates from px4  overruns 0
+  32.3s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 0
+  32.8s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 13 ms  rates from px4  overruns 0
+  33.3s idle    OK                    thr +0.28  rates(FRD) -0.02 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 9 ms  rates from px4  overruns 0
+  33.8s idle    OK                    thr +0.28  rates(FRD) -0.02 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 14 ms  rates from px4  overruns 0
+  34.3s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 19 ms  px4 8 ms  rates from px4  overruns 0
+  34.8s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 0
+  35.3s idle    OK                    thr +0.27  rates(FRD) -0.02 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 11 ms  rates from px4  overruns 0
+  35.8s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 0
+  36.3s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 8 ms  rates from px4  overruns 0
+  36.9s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 0
+  37.4s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 10 ms  rates from px4  overruns 0
+  37.9s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 21 ms  px4 10 ms  rates from px4  overruns 0
+  38.4s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 0
+  38.9s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 0
+  39.4s idle    OK                    thr +0.28  rates(FRD) -0.03 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 11 ms  rates from px4  overruns 0
+  39.9s idle    OK                    thr +0.27  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 0
+  40.4s idle    OK                    thr +0.27  rates(FRD) -0.02 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 12 ms  rates from px4  overruns 0
+  40.9s idle    OK                    thr +0.27  rates(FRD) -0.02 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 0
+  41.4s idle    OK                    thr +0.27  rates(FRD) +0.26 -0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  41.9s idle    OK                    thr +0.28  rates(FRD) +0.16 -0.18 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  42.5s idle    OK                    thr +0.24  rates(FRD) -0.00 -0.17 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 14 ms  rates from px4  overruns 0
+  43.0s idle    OK                    thr +0.24  rates(FRD) +0.07 -0.19 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 0
+  43.5s idle    OK                    thr +0.26  rates(FRD) +0.12 -0.17 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 9 ms  rates from px4  overruns 0
+  44.0s idle    OK                    thr +0.27  rates(FRD) +0.09 -0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 0
+  44.5s idle    OK                    thr +0.27  rates(FRD) +0.08 -0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 11 ms  rates from px4  overruns 0
+  45.0s idle    OK                    thr +0.26  rates(FRD) -0.53 +0.43 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 11 ms  rates from px4  overruns 0
+  45.5s idle    OK                    thr +0.24  rates(FRD) +1.68 +0.36 +0.04  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 11 ms  rates from px4  overruns 0
+  46.0s idle    OK                    thr +0.26  rates(FRD) +0.45 +0.23 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  46.5s idle    OK                    thr +0.26  rates(FRD) -0.51 +0.22 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 0
+  47.0s idle    OK                    thr +0.29  rates(FRD) -0.04 -0.59 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  47.6s idle    OK                    thr +0.30  rates(FRD) +0.05 -0.10 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 0
+  48.1s idle    OK                    thr +0.29  rates(FRD) -0.13 -0.11 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 0
+  48.6s idle    OK                    thr +0.28  rates(FRD) -0.12 -0.15 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 0
+  49.1s idle    OK                    thr +0.26  rates(FRD) +0.02 -0.16 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 0
+  49.6s idle    OK                    thr +0.26  rates(FRD) +0.05 -0.18 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 0
+  50.1s idle    OK                    thr +0.27  rates(FRD) -0.03 -0.15 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 11 ms  rates from px4  overruns 0
+  50.6s idle    OK                    thr +0.27  rates(FRD) -0.06 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 10 ms  rates from px4  overruns 0
+  51.2s idle    OK                    thr +0.26  rates(FRD) -0.02 -0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 7 ms  rates from px4  overruns 0
+  51.7s idle    OK                    thr +0.26  rates(FRD) +0.04 -0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 7 ms  rates from px4  overruns 0
+  52.2s idle    OK                    thr +0.26  rates(FRD) +0.02 -0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 7 ms  rates from px4  overruns 0
+
+====================================================================================
+ ENGAGED: controller in control  [t = 52.50 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+  52.7s ENGAGED OK                    thr +0.27  rates(FRD) -0.03 -0.02 -0.00  pos +0.02 +0.00 +0.03  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  53.2s ENGAGED OK                    thr +0.28  rates(FRD) -0.01 +0.01 +0.00  pos +0.04 -0.00 -0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 0
+  53.7s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 -0.02 +0.00  pos +0.05 -0.01 -0.06  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 0
+  54.2s ENGAGED OK                    thr +0.29  rates(FRD) +0.02 -0.01 +0.00  pos +0.05 -0.02 -0.10  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 11 ms  rates from px4  overruns 0
+  54.7s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 +0.01 +0.00  pos +0.04 -0.02 -0.11  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 6 ms  rates from px4  overruns 0
+  55.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 +0.02 -0.00  pos +0.03 -0.02 -0.10  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 0
+  55.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 -0.02 -0.01  pos +0.02 -0.02 -0.09  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 0
+  56.3s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 +0.00 -0.00  pos +0.01 -0.01 -0.08  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 7 ms  rates from px4  overruns 0
+  56.8s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 -0.01 +0.00  pos +0.01 -0.00 -0.06  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 7 ms  rates from px4  overruns 0
+  57.3s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 -0.02 +0.00  pos +0.01 +0.00 -0.05  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 15 ms  rates from px4  overruns 0
+  57.8s ENGAGED OK                    thr +0.29  rates(FRD) -0.02 -0.02 +0.00  pos +0.01 +0.01 -0.04  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 2 ms  rates from px4  overruns 0
+  58.3s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 -0.01 -0.00  pos +0.01 +0.01 -0.03  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 0
+  58.8s ENGAGED OK                    thr +0.29  rates(FRD) +0.02 -0.00 +0.00  pos +0.01 +0.00 -0.02  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 17 ms  rates from px4  overruns 0
+  59.3s ENGAGED OK                    thr +0.29  rates(FRD) +0.00 -0.03 -0.00  pos +0.00 -0.01 -0.01  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 0
+  59.8s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 -0.00 +0.00  pos +0.00 -0.01 -0.01  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 3 ms  rates from px4  overruns 0
+  60.3s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 +0.02 +0.00  pos -0.01 -0.01 -0.00  ref +0.00 +0.00 +0.00  mocap 15 ms  px4 5 ms  rates from px4  overruns 0
+
+=========================================================================
+ DISENGAGED  [t = 60.80 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+  60.8s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 0
+  61.4s idle    OK                    thr +0.28  rates(FRD) +0.01 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 16 ms  rates from px4  overruns 0
+  61.9s idle    OK                    thr +0.23  rates(FRD) +0.01 -0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 16 ms  px4 3 ms  rates from px4  overruns 0
+  62.4s idle    OK                    thr +0.32  rates(FRD) +0.00 +0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 3 ms  rates from px4  overruns 0
+  62.9s idle    OK                    thr +0.30  rates(FRD) +0.03 -0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 19 ms  rates from px4  overruns 0
+  63.4s idle    OK                    thr +0.25  rates(FRD) +0.06 -0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 19 ms  rates from px4  overruns 0
+  63.9s idle    OK                    thr +0.23  rates(FRD) +0.07 -0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 0
+  64.4s idle    OK                    thr +0.25  rates(FRD) +0.07 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 4 ms  rates from px4  overruns 0
+  64.9s idle    OK                    thr +0.28  rates(FRD) +0.09 -0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 0
+  65.4s idle    OK                    thr +0.27  rates(FRD) +0.06 -0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 5 ms  rates from px4  overruns 0
+  65.9s idle    OK                    thr +0.26  rates(FRD) -1.11 -0.06 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 8 ms  rates from px4  overruns 0
+  66.4s idle    OK                    thr +0.27  rates(FRD) +0.02 -0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 0
+  67.0s idle    OK                    thr +0.26  rates(FRD) -0.04 +1.06 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 8 ms  rates from px4  overruns 0
+  67.5s idle    OK                    thr +0.25  rates(FRD) +1.46 +0.21 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 6 ms  rates from px4  overruns 0
+  68.0s idle    OK                    thr +0.28  rates(FRD) +0.46 +0.23 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 0
+  68.5s idle    OK                    thr +0.26  rates(FRD) -1.13 +0.18 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 0
+  69.0s idle    OK                    thr +0.28  rates(FRD) -0.54 +0.14 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 3 ms  rates from px4  overruns 0
+  69.5s idle    OK                    thr +0.26  rates(FRD) +1.43 +0.18 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 3 ms  rates from px4  overruns 0
+  70.0s idle    OK                    thr +0.30  rates(FRD) -0.58 +0.14 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 0
+
+====================================================================================
+ ENGAGED: controller in control  [t = 70.40 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+  70.5s ENGAGED OK                    thr +0.29  rates(FRD) +0.26 +0.06 -0.02  pos -0.01 -0.05 -0.03  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 3 ms  rates from px4  overruns 0
+  71.0s ENGAGED OK                    thr +0.29  rates(FRD) -0.05 +0.08 +0.01  pos -0.03 -0.16 -0.09  ref +0.00 +0.00 +0.00  mocap 13 ms  px4 6 ms  rates from px4  overruns 0
+  71.6s ENGAGED OK                    thr +0.29  rates(FRD) -0.16 +0.07 -0.00  pos -0.03 -0.10 -0.12  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 11 ms  rates from px4  overruns 0
+  72.1s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 -0.01 -0.01  pos -0.03 -0.04 -0.10  ref +0.00 +0.00 +0.00  mocap 19 ms  px4 9 ms  rates from px4  overruns 0
+  72.6s ENGAGED OK                    thr +0.28  rates(FRD) +0.04 -0.03 +0.00  pos +0.00 -0.01 -0.08  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 5 ms  rates from px4  overruns 0
+  73.1s ENGAGED OK                    thr +0.28  rates(FRD) +0.04 +0.00 +0.01  pos +0.04 +0.01 -0.05  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 0
+  73.6s ENGAGED OK                    thr +0.28  rates(FRD) -0.02 -0.01 +0.01  pos +0.06 +0.03 -0.03  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 4 ms  rates from px4  overruns 0
+  74.1s ENGAGED OK                    thr +0.28  rates(FRD) -0.03 -0.02 +0.00  pos +0.07 +0.03 -0.02  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 0
+  74.6s ENGAGED OK                    thr +0.28  rates(FRD) +0.02 -0.00 +0.00  pos +0.07 +0.02 -0.02  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 9 ms  rates from px4  overruns 0
+  75.1s ENGAGED OK                    thr +0.28  rates(FRD) +0.04 -0.00 +0.01  pos +0.05 +0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 11 ms  rates from px4  overruns 0
+  75.6s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 +0.01 +0.00  pos +0.04 +0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 25 ms  px4 6 ms  rates from px4  overruns 0
+  76.1s ENGAGED OK                    thr +0.28  rates(FRD) -0.00 -0.02 +0.00  pos +0.03 +0.00 -0.02  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 1
+  76.7s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 +0.01 +0.00  pos +0.02 -0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 18 ms  rates from px4  overruns 10
+  77.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 -0.02 +0.01  pos +0.01 -0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 16
+  77.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.02 +0.03 +0.00  pos +0.01 +0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 15 ms  rates from px4  overruns 16
+  78.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 -0.00 +0.00  pos -0.01 +0.02 -0.02  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 -0 ms  rates from px4  overruns 16
+  78.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 +0.01 +0.00  pos -0.01 +0.02 -0.02  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 8 ms  rates from px4  overruns 16
+
+=========================================================================
+ DISENGAGED  [t = 79.01 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+  79.2s idle    OK                    thr +0.30  rates(FRD) +0.36 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 16
+  79.7s idle    OK                    thr +0.27  rates(FRD) -0.05 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 16
+  80.2s idle    OK                    thr +0.26  rates(FRD) -0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 16
+  80.7s idle    OK                    thr +0.25  rates(FRD) +0.00 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 16
+  81.2s idle    OK                    thr +0.27  rates(FRD) +0.03 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 11 ms  rates from px4  overruns 16
+  81.7s idle    OK                    thr +0.31  rates(FRD) +0.03 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 14 ms  rates from px4  overruns 16
+  82.3s idle    OK                    thr +0.27  rates(FRD) +0.10 -0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 16
+  82.8s idle    OK                    thr +0.29  rates(FRD) -0.06 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 16 ms  rates from px4  overruns 16
+  83.3s idle    OK                    thr +0.28  rates(FRD) -0.09 -0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 16
+  83.8s idle    OK                    thr +0.26  rates(FRD) -1.18 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 16
+  84.3s idle    OK                    thr +0.26  rates(FRD) -0.61 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 16
+  84.8s idle    OK                    thr +0.27  rates(FRD) -0.52 +0.09 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 12 ms  rates from px4  overruns 16
+  85.3s idle    OK                    thr +0.26  rates(FRD) +1.27 +0.09 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 16
+  85.8s idle    OK                    thr +0.29  rates(FRD) -0.92 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 16
+  86.4s idle    OK                    thr +0.30  rates(FRD) +0.23 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 17 ms  rates from px4  overruns 16
+  86.9s idle    OK                    thr +0.31  rates(FRD) +0.24 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 16
+  87.4s idle    OK                    thr +0.30  rates(FRD) +0.13 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 13 ms  rates from px4  overruns 16
+  87.9s idle    OK                    thr +0.29  rates(FRD) +0.14 +0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 16 ms  rates from px4  overruns 16
+  88.4s idle    OK                    thr +0.27  rates(FRD) +0.23 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 16
+  88.9s idle    OK                    thr +0.26  rates(FRD) +0.19 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 16
+  89.4s idle    OK                    thr +0.25  rates(FRD) +0.19 -0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 16
+  89.9s idle    OK                    thr +0.25  rates(FRD) +0.15 -0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 16
+  90.5s idle    OK                    thr +0.26  rates(FRD) +0.17 -0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 16
+  91.0s idle    OK                    thr +0.26  rates(FRD) -0.64 -0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 16
+  91.5s idle    OK                    thr +0.27  rates(FRD) -0.63 -0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 16
+  92.0s idle    OK                    thr +0.27  rates(FRD) +1.02 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 14 ms  px4 9 ms  rates from px4  overruns 16
+  92.5s idle    OK                    thr +0.29  rates(FRD) -0.27 -0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 9 ms  rates from px4  overruns 18
+  93.0s idle    OK                    thr +0.29  rates(FRD) -0.90 -0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 18
+  93.5s idle    OK                    thr +0.29  rates(FRD) -0.14 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 21
+  94.0s idle    OK                    thr +0.30  rates(FRD) +0.11 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 3 ms  rates from px4  overruns 21
+  94.6s idle    OK                    thr +0.27  rates(FRD) +0.27 -0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 1 ms  rates from px4  overruns 21
+  95.1s idle    OK                    thr +0.25  rates(FRD) +0.36 -0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 3 ms  rates from px4  overruns 21
+  95.6s idle    OK                    thr +0.24  rates(FRD) +0.25 -0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 11 ms  rates from px4  overruns 21
+  96.1s idle    OK                    thr +0.25  rates(FRD) +0.18 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 7 ms  rates from px4  overruns 21
+  96.6s idle    OK                    thr +0.26  rates(FRD) -0.02 -0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 21
+  97.1s idle    OK                    thr +0.26  rates(FRD) -0.12 -0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 14 ms  px4 2 ms  rates from px4  overruns 21
+  97.6s idle    OK                    thr +0.26  rates(FRD) -0.08 -0.00 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 14 ms  rates from px4  overruns 21
+  98.2s idle    OK                    thr +0.27  rates(FRD) -0.12 -0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 12 ms  rates from px4  overruns 21
+  98.7s idle    OK                    thr +0.28  rates(FRD) -0.08 +0.26 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 21
+  99.2s idle    OK                    thr +0.29  rates(FRD) -0.04 +0.17 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 13 ms  px4 6 ms  rates from px4  overruns 21
+  99.7s idle    OK                    thr +0.29  rates(FRD) -0.04 +0.20 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 18 ms  rates from px4  overruns 21
+ 100.2s idle    OK                    thr +0.28  rates(FRD) -0.06 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 0 ms  rates from px4  overruns 21
+ 100.7s idle    OK                    thr +0.28  rates(FRD) -0.04 +0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 10 ms  rates from px4  overruns 21
+ 101.2s idle    OK                    thr +0.27  rates(FRD) -0.00 +0.10 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 21
+ 101.8s idle    OK                    thr +0.27  rates(FRD) +0.00 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 7 ms  rates from px4  overruns 21
+ 102.3s idle    OK                    thr +0.29  rates(FRD) -0.01 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 17 ms  rates from px4  overruns 21
+ 102.8s idle    OK                    thr +0.28  rates(FRD) -0.01 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 18 ms  rates from px4  overruns 21
+ 103.3s idle    OK                    thr +0.26  rates(FRD) -0.42 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 21
+ 103.8s idle    OK                    thr +0.23  rates(FRD) -2.23 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 1 ms  rates from px4  overruns 21
+ 104.3s idle    OK                    thr +0.25  rates(FRD) +1.68 +0.06 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 21
+ 104.8s idle    OK                    thr +0.29  rates(FRD) +1.66 +0.30 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 9 ms  rates from px4  overruns 22
+ 105.3s idle    OK                    thr +0.27  rates(FRD) -2.25 +0.40 -0.07  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 31
+ 105.8s idle    OK                    thr +0.29  rates(FRD) -0.45 +0.25 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 23 ms  px4 7 ms  rates from px4  overruns 31
+ 106.4s idle    OK                    thr +0.23  rates(FRD) -0.45 +0.28 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 31
+ 106.9s idle    OK                    thr +0.24  rates(FRD) +1.04 +0.28 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 9 ms  rates from px4  overruns 31
+
+====================================================================================
+ ENGAGED: controller in control  [t = 107.30 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+ 107.4s ENGAGED OK                    thr +0.24  rates(FRD) -0.03 +0.23 +0.00  pos -0.01 -0.01 +0.02  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 9 ms  rates from px4  overruns 32
+ 107.9s ENGAGED OK                    thr +0.28  rates(FRD) -0.15 -0.06 -0.01  pos -0.09 -0.04 +0.03  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 9 ms  rates from px4  overruns 32
+ 108.4s ENGAGED OK                    thr +0.29  rates(FRD) -0.00 +0.09 -0.00  pos -0.07 -0.02 -0.04  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 17 ms  rates from px4  overruns 34
+ 108.9s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 +0.06 +0.00  pos -0.05 -0.02 -0.08  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 12 ms  rates from px4  overruns 34
+ 109.4s ENGAGED OK                    thr +0.29  rates(FRD) -0.05 +0.00 +0.00  pos -0.03 -0.02 -0.10  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 16 ms  rates from px4  overruns 35
+ 109.9s ENGAGED OK                    thr +0.29  rates(FRD) -0.02 +0.04 +0.00  pos +0.00 -0.02 -0.10  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 35
+ 110.4s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 -0.02 +0.00  pos +0.02 -0.01 -0.08  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 3 ms  rates from px4  overruns 36
+ 110.9s ENGAGED OK                    thr +0.28  rates(FRD) +0.02 -0.00 +0.01  pos +0.05 -0.01 -0.07  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 11 ms  rates from px4  overruns 36
+ 111.4s ENGAGED OK                    thr +0.28  rates(FRD) -0.01 -0.01 +0.00  pos +0.07 -0.01 -0.05  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 36
+ 112.0s ENGAGED OK                    thr +0.28  rates(FRD) -0.00 -0.03 -0.00  pos +0.08 -0.01 -0.04  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 3 ms  rates from px4  overruns 36
+ 112.5s ENGAGED OK                    thr +0.28  rates(FRD) -0.00 +0.01 +0.01  pos +0.08 -0.01 -0.03  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 4 ms  rates from px4  overruns 36
+ 113.0s ENGAGED OK                    thr +0.28  rates(FRD) -0.02 +0.01 +0.01  pos +0.07 -0.01 -0.03  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 36
+ 113.5s ENGAGED OK                    thr +0.28  rates(FRD) +0.00 -0.01 -0.01  pos +0.05 +0.00 -0.02  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 41
+ 114.0s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 -0.02 -0.00  pos +0.04 +0.00 -0.02  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 7 ms  rates from px4  overruns 42
+ 114.5s ENGAGED OK                    thr +0.29  rates(FRD) +0.02 -0.01 -0.00  pos +0.04 -0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 44
+ 115.0s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 -0.00 -0.00  pos +0.03 -0.02 -0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 50
+ 115.5s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 +0.04 -0.00  pos +0.02 -0.02 -0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 23 ms  rates from px4  overruns 53
+ 116.0s ENGAGED OK                    thr +0.28  rates(FRD) +0.00 +0.02 -0.01  pos -0.01 -0.01 -0.01  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 11 ms  rates from px4  overruns 55
+ 116.5s ENGAGED OK                    thr +0.28  rates(FRD) +0.02 -0.01 -0.01  pos -0.02 -0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 3 ms  rates from px4  overruns 55
+ 117.0s ENGAGED OK                    thr +0.28  rates(FRD) +0.03 +0.01 -0.00  pos -0.02 -0.01 +0.01  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 59
+ 117.6s ENGAGED OK                    thr +0.28  rates(FRD) -0.00 -0.01 -0.00  pos -0.01 -0.01 +0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 2 ms  rates from px4  overruns 63
+ 118.1s ENGAGED OK                    thr +0.28  rates(FRD) -0.02 -0.01 +0.01  pos -0.00 -0.01 +0.02  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 2 ms  rates from px4  overruns 63
+ 118.6s ENGAGED OK                    thr +0.28  rates(FRD) -0.03 +0.00 -0.00  pos +0.01 +0.01 +0.02  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 8 ms  rates from px4  overruns 64
+ 119.1s ENGAGED OK                    thr +0.28  rates(FRD) -0.01 -0.01 +0.00  pos +0.01 +0.02 +0.03  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 -3 ms  rates from px4  overruns 64
+ 119.6s ENGAGED OK                    thr +0.28  rates(FRD) -0.01 -0.02 -0.01  pos +0.01 +0.03 +0.02  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 -0 ms  rates from px4  overruns 68
+
+=========================================================================
+ DISENGAGED  [t = 119.60 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+ 120.1s idle    OK                    thr +0.27  rates(FRD) +0.03 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 2 ms  rates from px4  overruns 77
+ 120.6s idle    OK                    thr +0.26  rates(FRD) +0.05 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 77
+ 121.1s idle    OK                    thr +0.30  rates(FRD) +0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 9 ms  rates from px4  overruns 77
+ 121.6s idle    OK                    thr +0.28  rates(FRD) +0.07 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 7 ms  rates from px4  overruns 79
+ 122.1s idle    OK                    thr +0.25  rates(FRD) +0.11 +0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 80
+ 122.6s idle    OK                    thr +0.25  rates(FRD) +0.09 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 2 ms  rates from px4  overruns 80
+ 123.2s idle    OK                    thr +0.28  rates(FRD) +0.08 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 80
+ 123.7s idle    OK                    thr +0.28  rates(FRD) -0.23 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 9 ms  rates from px4  overruns 82
+ 124.2s idle    OK                    thr +0.28  rates(FRD) -0.05 -0.57 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 5 ms  rates from px4  overruns 86
+ 124.7s idle    OK                    thr +0.29  rates(FRD) -0.09 -0.16 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 18 ms  rates from px4  overruns 97
+ 125.2s idle    OK                    thr +0.29  rates(FRD) -1.20 -0.14 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 15 ms  px4 9 ms  rates from px4  overruns 99
+ 125.7s idle    OK                    thr +0.28  rates(FRD) +1.83 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 44 ms  px4 7 ms  rates from px4  overruns 99
+ 126.2s idle    OK                    thr +0.32  rates(FRD) +1.03 -0.13 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 100
+ 126.7s idle    OK                    thr +0.29  rates(FRD) -0.74 -0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 23 ms  px4 12 ms  rates from px4  overruns 100
+ 127.2s idle    OK                    thr +0.26  rates(FRD) -0.26 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 4 ms  rates from px4  overruns 100
+ 127.7s idle    OK                    thr +0.24  rates(FRD) -0.59 -0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 102
+ 128.2s idle    OK                    thr +0.23  rates(FRD) -0.22 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 104
+ 128.7s idle    OK                    thr +0.23  rates(FRD) +0.08 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 6 ms  rates from px4  overruns 105
+ 129.2s idle    OK                    thr +0.27  rates(FRD) -0.04 +0.00 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 8 ms  rates from px4  overruns 111
+ 129.7s idle    OK                    thr +0.31  rates(FRD) -0.17 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 12 ms  rates from px4  overruns 121
+ 130.3s idle    OK                    thr +0.32  rates(FRD) +0.08 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 15 ms  px4 3 ms  rates from px4  overruns 128
+ 130.8s idle    OK                    thr +0.30  rates(FRD) +0.09 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 8 ms  rates from px4  overruns 135
+ 131.3s idle    OK                    thr +0.27  rates(FRD) -0.11 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 141
+ 131.8s idle    OK                    thr +0.25  rates(FRD) -0.15 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 142
+ 132.3s idle    OK                    thr +0.28  rates(FRD) -0.01 -0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 146
+ 132.8s idle    OK                    thr +0.27  rates(FRD) +0.06 -0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 9 ms  rates from px4  overruns 146
+ 133.3s idle    OK                    thr +0.27  rates(FRD) -0.00 -0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 146
+ 133.8s idle    OK                    thr +0.27  rates(FRD) -0.04 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 21 ms  px4 29 ms  rates from px4  overruns 150
+ 134.3s idle    OK                    thr +0.27  rates(FRD) +0.04 -0.00 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 -4 ms  rates from px4  overruns 161
+ 134.8s idle    OK                    thr +0.26  rates(FRD) +0.13 -0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 176
+ 135.3s idle    OK                    thr +0.27  rates(FRD) +0.08 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 3 ms  rates from px4  overruns 178
+ 135.9s idle    OK                    thr +0.27  rates(FRD) +0.04 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 14 ms  rates from px4  overruns 181
+ 136.4s idle    OK                    thr +0.27  rates(FRD) +0.08 +0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 3 ms  rates from px4  overruns 190
+ 136.9s idle    OK                    thr +0.27  rates(FRD) +0.12 -0.00 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 190
+ 137.4s idle    OK                    thr +0.27  rates(FRD) +0.07 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 15 ms  rates from px4  overruns 194
+ 137.9s idle    OK                    thr +0.28  rates(FRD) +0.03 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 208
+ 138.4s idle    OK                    thr +0.28  rates(FRD) +0.06 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 7 ms  rates from px4  overruns 212
+ 138.9s idle    OK                    thr +0.26  rates(FRD) +0.11 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 8 ms  rates from px4  overruns 219
+ 139.4s idle    OK                    thr +0.25  rates(FRD) +0.16 +0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 12 ms  rates from px4  overruns 224
+ 139.9s idle    OK                    thr +0.27  rates(FRD) +0.10 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 229
+ 140.4s idle    OK                    thr +0.29  rates(FRD) +0.06 +0.10 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 15 ms  rates from px4  overruns 236
+ 140.9s idle    OK                    thr +0.28  rates(FRD) -0.15 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 241
+ 141.4s idle    OK                    thr +0.27  rates(FRD) -1.01 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 243
+ 141.9s idle    OK                    thr +0.25  rates(FRD) +1.97 +0.05 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 5 ms  rates from px4  overruns 255
+ 142.4s idle    OK                    thr +0.32  rates(FRD) +0.24 +0.18 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 21 ms  rates from px4  overruns 266
+ 143.0s idle    OK                    thr +0.25  rates(FRD) -0.80 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 17 ms  rates from px4  overruns 274
+ 143.5s idle    OK                    thr +0.24  rates(FRD) -1.87 +0.16 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 3 ms  rates from px4  overruns 280
+ 144.0s idle    OK                    thr +0.28  rates(FRD) +1.10 +0.14 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 5 ms  rates from px4  overruns 281
+ 144.5s idle    OK                    thr +0.27  rates(FRD) +1.69 +0.46 +0.04  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 16 ms  rates from px4  overruns 290
+ 145.0s idle    OK                    thr +0.31  rates(FRD) +0.55 +0.21 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 291
+ 145.5s idle    OK                    thr +0.23  rates(FRD) -2.13 +0.23 -0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 16 ms  rates from px4  overruns 291
+ 146.0s idle    OK                    thr +0.26  rates(FRD) -0.64 +0.06 -0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 295
+ 146.5s idle    OK                    thr +0.24  rates(FRD) +0.66 +0.06 +0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 10 ms  rates from px4  overruns 299
+ 147.0s idle    OK                    thr +0.25  rates(FRD) -0.16 -0.01 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 2 ms  rates from px4  overruns 301
+ 147.6s idle    OK                    thr +0.27  rates(FRD) +0.21 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 303
+ 148.1s idle    OK                    thr +0.25  rates(FRD) -0.20 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 -7 ms  rates from px4  overruns 319
+ 148.6s idle    OK                    thr +0.24  rates(FRD) -0.06 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 17 ms  rates from px4  overruns 327
+ 149.1s idle    OK                    thr +0.23  rates(FRD) +0.03 +0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 18 ms  rates from px4  overruns 335
+ 149.6s idle    OK                    thr +0.31  rates(FRD) -0.04 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 16 ms  rates from px4  overruns 337
+ 150.1s idle    OK                    thr +0.34  rates(FRD) -0.13 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 348
+ 150.6s idle    OK                    thr +0.29  rates(FRD) -0.06 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 9 ms  rates from px4  overruns 351
+ 151.1s idle    OK                    thr +0.29  rates(FRD) +0.06 -0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 15 ms  rates from px4  overruns 356
+ 151.7s idle    OK                    thr +0.26  rates(FRD) -0.02 -0.15 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 357
+ 152.2s idle    OK                    thr +0.29  rates(FRD) -0.04 -0.38 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 17 ms  rates from px4  overruns 358
+ 152.7s idle    OK                    thr +0.29  rates(FRD) -0.04 +0.11 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 34 ms  rates from px4  overruns 372
+ 153.2s idle    OK                    thr +0.28  rates(FRD) -1.06 -0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 388
+ 153.7s idle    OK                    thr +0.29  rates(FRD) +0.21 +0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 26 ms  rates from px4  overruns 396
+ 154.2s idle    OK                    thr +0.28  rates(FRD) +0.00 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 -0 ms  rates from px4  overruns 409
+ 154.7s idle    OK                    thr +0.27  rates(FRD) -0.33 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 24 ms  rates from px4  overruns 425
+ 155.2s idle    OK                    thr +0.25  rates(FRD) +1.67 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 38 ms  rates from px4  overruns 436
+ 155.7s idle    OK                    thr +0.29  rates(FRD) +0.79 +0.16 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 445
+ 156.3s idle    OK                    thr +0.18  rates(FRD) -3.00 -0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 6 ms  rates from px4  overruns 445
+ 156.8s idle    OK                    thr +0.28  rates(FRD) -1.61 -0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 24 ms  rates from px4  overruns 454
+ 157.3s idle    OK                    thr +0.24  rates(FRD) +1.97 +0.07 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 15 ms  rates from px4  overruns 467
+ 157.8s idle    OK                    thr +0.17  rates(FRD) +3.00 +0.09 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 481
+ 158.3s idle    OK                    thr +0.24  rates(FRD) -2.07 +0.11 -0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 489
+ 158.8s idle    OK                    thr +0.26  rates(FRD) -1.70 +0.05 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 504
+ 159.3s idle    OK                    thr +0.22  rates(FRD) +2.49 +0.02 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 6 ms  rates from px4  overruns 507
+ 159.9s idle    OK                    thr +0.27  rates(FRD) -0.35 +0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 9 ms  rates from px4  overruns 512
+
+====================================================================================
+ ENGAGED: controller in control  [t = 160.30 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+ 160.4s ENGAGED OK                    thr +0.40  rates(FRD) +0.30 +0.11 -0.01  pos -0.01 -0.03 -0.09  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 6 ms  rates from px4  overruns 516
+
+=========================================================================================
+ SAFETY HOLD: outside fence  [t = 160.52 s]
+  Cause:  outside the fence (relative to the engage point): z = -0.31 m, beyond -0.30 m
+  Action: holding at the nearest point inside the fence; trajectory paused.
+=========================================================================================
+
+
+=========================================================================
+ DISENGAGED  [t = 160.70 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+ 160.9s idle    OK                    thr +0.31  rates(FRD) +0.07 +0.10 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 18 ms  rates from px4  overruns 519
+ 161.4s idle    OK                    thr +0.28  rates(FRD) -0.42 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 3 ms  rates from px4  overruns 526
+ 161.9s idle    OK                    thr +0.27  rates(FRD) -0.16 +0.14 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 22 ms  rates from px4  overruns 530
+ 162.4s idle    OK                    thr +0.27  rates(FRD) -0.05 +0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 4 ms  rates from px4  overruns 535
+ 162.9s idle    OK                    thr +0.27  rates(FRD) -0.09 +0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 12 ms  rates from px4  overruns 548
+ 163.4s idle    OK                    thr +0.27  rates(FRD) +0.10 -0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 11 ms  rates from px4  overruns 549
+ 163.9s idle    OK                    thr +0.34  rates(FRD) -0.26 -0.00 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 5 ms  rates from px4  overruns 549
+ 164.4s idle    OK                    thr +0.28  rates(FRD) -0.17 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 16 ms  rates from px4  overruns 555
+ 165.0s idle    OK                    thr +0.22  rates(FRD) -0.17 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 -1 ms  rates from px4  overruns 558
+ 165.5s idle    OK                    thr +0.25  rates(FRD) -0.21 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 558
+ 166.0s idle    OK                    thr +0.24  rates(FRD) -0.71 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 560
+ 166.5s idle    OK                    thr +0.24  rates(FRD) +0.51 +0.13 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 5 ms  rates from px4  overruns 560
+ 167.0s idle    OK                    thr +0.23  rates(FRD) -0.20 +0.19 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 9 ms  rates from px4  overruns 560
+ 167.5s idle    OK                    thr +0.25  rates(FRD) -0.22 -0.27 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 26 ms  rates from px4  overruns 562
+ 168.0s idle    OK                    thr +0.30  rates(FRD) -0.25 -0.26 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 14 ms  rates from px4  overruns 562
+ 168.5s idle    OK                    thr +0.31  rates(FRD) +0.00 -0.23 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 -7 ms  rates from px4  overruns 565
+ 169.0s idle    OK                    thr +0.30  rates(FRD) -0.02 -0.11 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 566
+ 169.5s idle    OK                    thr +0.29  rates(FRD) -0.13 -0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 568
+ 170.0s idle    OK                    thr +0.28  rates(FRD) -0.09 +0.00 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 13 ms  rates from px4  overruns 572
+ 170.6s idle    OK                    thr +0.22  rates(FRD) -2.14 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 2 ms  rates from px4  overruns 577
+ 171.1s idle    OK                    thr +0.24  rates(FRD) +1.89 +0.09 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 13 ms  rates from px4  overruns 578
+ 171.6s idle    OK                    thr +0.29  rates(FRD) +0.08 +0.02 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 578
+
+====================================================================================
+ ENGAGED: controller in control  [t = 171.61 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+ 172.1s ENGAGED OK                    thr +0.29  rates(FRD) -0.27 +0.03 -0.03  pos -0.03 -0.20 -0.01  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 -1 ms  rates from px4  overruns 581
+ 172.6s ENGAGED OK                    thr +0.29  rates(FRD) -0.02 +0.02 -0.00  pos -0.01 -0.15 -0.09  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 17 ms  rates from px4  overruns 581
+ 173.1s ENGAGED OK                    thr +0.29  rates(FRD) +0.03 +0.04 +0.01  pos -0.00 -0.06 -0.13  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 16 ms  rates from px4  overruns 582
+ 173.6s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 -0.01 +0.00  pos +0.01 +0.01 -0.13  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 582
+ 174.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.03 -0.03 -0.01  pos +0.03 +0.03 -0.12  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 13 ms  rates from px4  overruns 582
+ 174.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 -0.07 +0.00  pos +0.05 +0.03 -0.10  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 4 ms  rates from px4  overruns 582
+ 175.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 -0.06 +0.00  pos +0.07 +0.03 -0.08  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 2 ms  rates from px4  overruns 582
+ 175.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.04 +0.01 +0.01  pos +0.08 +0.03 -0.06  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 12 ms  rates from px4  overruns 589
+ 176.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.05 -0.04 +0.00  pos +0.07 +0.05 -0.06  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 10 ms  rates from px4  overruns 589
+ 176.7s ENGAGED OK                    thr +0.29  rates(FRD) -0.06 +0.01 +0.01  pos +0.06 +0.07 -0.05  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 591
+ 177.2s ENGAGED OK                    thr +0.29  rates(FRD) -0.01 +0.03 +0.02  pos +0.03 +0.07 -0.03  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 23 ms  rates from px4  overruns 592
+ 177.7s ENGAGED OK                    thr +0.29  rates(FRD) +0.06 -0.01 +0.01  pos +0.00 +0.05 -0.02  ref +0.00 +0.00 +0.00  mocap 47 ms  px4 14 ms  rates from px4  overruns 595
+ 178.2s ENGAGED OK                    thr +0.28  rates(FRD) +0.07 -0.01 -0.01  pos -0.01 -0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 7 ms  rates from px4  overruns 604
+
+=========================================================================
+ DISENGAGED  [t = 178.49 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+ 178.8s idle    OK                    thr +0.27  rates(FRD) +0.06 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 604
+ 179.3s idle    OK                    thr +0.25  rates(FRD) +0.06 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 604
+ 179.8s idle    OK                    thr +0.28  rates(FRD) +0.03 +0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 4 ms  rates from px4  overruns 604
+ 180.3s idle    OK                    thr +0.28  rates(FRD) +0.03 +0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 19 ms  rates from px4  overruns 604
+ 180.8s idle    OK                    thr +0.23  rates(FRD) +1.79 +0.14 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 11 ms  rates from px4  overruns 604
+ 181.3s idle    OK                    thr +0.18  rates(FRD) -2.89 +0.13 -0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 604
+ 181.8s idle    OK                    thr +0.29  rates(FRD) +0.74 +0.11 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 604
+ 182.3s idle    OK                    thr +0.30  rates(FRD) +1.70 +0.56 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 4 ms  rates from px4  overruns 604
+
+====================================================================================
+ ENGAGED: controller in control  [t = 182.49 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+
+=========================================================================
+ DISENGAGED  [t = 182.59 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+ 182.8s idle    OK                    thr +0.28  rates(FRD) +0.37 +0.19 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 6 ms  rates from px4  overruns 604
+ 183.3s idle    OK                    thr +0.18  rates(FRD) -0.04 +0.13 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 604
+ 183.9s idle    OK                    thr +0.26  rates(FRD) -0.30 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 604
+ 184.4s idle    OK                    thr +0.27  rates(FRD) -0.02 +0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 15 ms  rates from px4  overruns 604
+ 184.9s idle    OK                    thr +0.27  rates(FRD) -0.00 -0.85 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 609
+ 185.4s idle    OK                    thr +0.23  rates(FRD) -2.21 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 609
+ 185.9s idle    OK                    thr +0.27  rates(FRD) +1.23 +0.05 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 609
+ 186.4s idle    OK                    thr +0.27  rates(FRD) -0.22 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 2 ms  rates from px4  overruns 609
+ 186.9s idle    OK                    thr +0.28  rates(FRD) -0.06 +0.05 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 6 ms  rates from px4  overruns 610
+ 187.4s idle    OK                    thr +0.27  rates(FRD) +0.07 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 2 ms  rates from px4  overruns 615
+ 187.9s idle    OK                    thr +0.27  rates(FRD) -0.51 -0.00 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 15 ms  rates from px4  overruns 615
+ 188.5s idle    OK                    thr +0.21  rates(FRD) +2.59 +0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 17 ms  rates from px4  overruns 615
+ 189.0s idle    OK                    thr +0.23  rates(FRD) -1.96 +0.05 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 615
+ 189.5s idle    OK                    thr +0.27  rates(FRD) -0.04 -0.96 -0.05  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 16 ms  rates from px4  overruns 615
+ 190.0s idle    OK                    thr +0.28  rates(FRD) +0.03 +0.23 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 3 ms  rates from px4  overruns 615
+ 190.5s idle    OK                    thr +0.25  rates(FRD) -1.95 -0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 615
+ 191.0s idle    OK                    thr +0.27  rates(FRD) +0.47 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 3 ms  rates from px4  overruns 615
+ 191.5s idle    OK                    thr +0.27  rates(FRD) -0.12 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 31 ms  px4 6 ms  rates from px4  overruns 615
+ 192.0s idle    OK                    thr +0.43  rates(FRD) -0.22 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 4 ms  rates from px4  overruns 615
+ 192.5s idle    OK                    thr +0.27  rates(FRD) -0.12 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 3 ms  rates from px4  overruns 615
+ 193.1s idle    OK                    thr +0.13  rates(FRD) -0.35 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 7 ms  rates from px4  overruns 615
+ 193.6s idle    OK                    thr +0.26  rates(FRD) -0.09 +0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 5 ms  rates from px4  overruns 615
+ 194.1s idle    OK                    thr +0.34  rates(FRD) -0.12 +0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 4 ms  rates from px4  overruns 615
+ 194.6s idle    OK                    thr +0.29  rates(FRD) +0.82 +0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 14 ms  px4 7 ms  rates from px4  overruns 615
+ 195.1s idle    OK                    thr +0.25  rates(FRD) +0.37 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 9 ms  rates from px4  overruns 615
+ 195.6s idle    OK                    thr +0.24  rates(FRD) +0.40 +0.11 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 9 ms  rates from px4  overruns 615
+ 196.1s idle    OK                    thr +0.19  rates(FRD) +2.94 +0.06 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 10 ms  rates from px4  overruns 615
+ 196.7s idle    OK                    thr +0.33  rates(FRD) -1.13 +0.12 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 615
+ 197.2s idle    OK                    thr +0.33  rates(FRD) +0.05 +0.01 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 615
+ 197.7s idle    OK                    thr +0.24  rates(FRD) +0.08 +0.12 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 5 ms  rates from px4  overruns 615
+ 198.2s idle    OK                    thr +0.19  rates(FRD) +0.02 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 615
+ 198.7s idle    OK                    thr +0.22  rates(FRD) -0.07 +0.18 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 16 ms  px4 4 ms  rates from px4  overruns 615
+ 199.2s idle    OK                    thr +0.28  rates(FRD) +0.05 +0.12 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 618
+ 199.7s idle    OK                    thr +0.34  rates(FRD) +0.05 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 5 ms  rates from px4  overruns 620
+ 200.2s idle    OK                    thr +0.33  rates(FRD) -0.03 -0.38 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 11 ms  rates from px4  overruns 620
+ 200.7s idle    OK                    thr +0.34  rates(FRD) +0.02 -0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 10 ms  rates from px4  overruns 620
+ 201.2s idle    OK                    thr +0.31  rates(FRD) +0.14 -0.16 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 620
+ 201.7s idle    OK                    thr +0.27  rates(FRD) -0.35 -0.11 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 620
+ 202.2s idle    OK                    thr +0.23  rates(FRD) -0.09 +0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 620
+ 202.8s idle    OK                    thr +0.23  rates(FRD) -0.09 +0.12 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 620
+ 203.3s idle    OK                    thr +0.24  rates(FRD) -0.11 +0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 6 ms  rates from px4  overruns 620
+ 203.8s idle    OK                    thr +0.24  rates(FRD) -0.08 +0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 6 ms  rates from px4  overruns 620
+ 204.3s idle    OK                    thr +0.23  rates(FRD) -0.03 -1.23 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 620
+ 204.8s idle    OK                    thr +0.23  rates(FRD) -1.94 -0.18 +0.05  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 620
+ 205.3s idle    OK                    thr +0.27  rates(FRD) -0.61 -0.18 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 12 ms  rates from px4  overruns 620
+ 205.8s idle    OK                    thr +0.33  rates(FRD) -0.49 -0.11 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 7 ms  rates from px4  overruns 620
+ 206.3s idle    OK                    thr +0.35  rates(FRD) +0.35 +0.00 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 8 ms  rates from px4  overruns 620
+ 206.8s idle    OK                    thr +0.32  rates(FRD) +0.12 +0.18 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 5 ms  rates from px4  overruns 620
+ 207.3s idle    OK                    thr +0.30  rates(FRD) +0.18 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 620
+ 207.8s idle    OK                    thr +0.27  rates(FRD) +0.14 -0.00 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 620
+ 208.3s idle    OK                    thr +0.25  rates(FRD) +0.00 +0.24 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 7 ms  rates from px4  overruns 620
+ 208.9s idle    OK                    thr +0.26  rates(FRD) +0.04 +0.26 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 6 ms  rates from px4  overruns 620
+ 209.4s idle    OK                    thr +0.27  rates(FRD) +0.13 +0.42 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 620
+ 209.9s idle    OK                    thr +0.26  rates(FRD) +1.33 +0.31 +0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 620
+ 210.4s idle    OK                    thr +0.28  rates(FRD) -1.15 +0.29 -0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 10 ms  rates from px4  overruns 621
+ 210.9s idle    OK                    thr +0.29  rates(FRD) +0.01 +0.29 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 621
+
+====================================================================================
+ ENGAGED: controller in control  [t = 211.19 s]
+  Origin set at the current position. Hovering for 3.0 s, then trajectory 'hover'.
+====================================================================================
+
+ 211.4s ENGAGED OK                    thr +0.30  rates(FRD) +0.11 +0.03 +0.00  pos -0.07 -0.01 -0.05  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 621
+ 211.9s ENGAGED OK                    thr +0.29  rates(FRD) +0.01 +0.06 -0.01  pos -0.10 +0.00 -0.10  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 4 ms  rates from px4  overruns 621
+ 212.4s ENGAGED OK                    thr +0.29  rates(FRD) -0.04 +0.06 -0.02  pos -0.08 -0.02 -0.13  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 11 ms  rates from px4  overruns 621
+ 213.0s ENGAGED OK                    thr +0.29  rates(FRD) +0.00 +0.03 -0.01  pos -0.06 -0.04 -0.12  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 621
+ 213.5s ENGAGED OK                    thr +0.29  rates(FRD) +0.03 +0.06 +0.00  pos -0.03 -0.05 -0.10  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 7 ms  rates from px4  overruns 621
+ 214.0s ENGAGED OK                    thr +0.28  rates(FRD) +0.00 +0.05 +0.01  pos +0.00 -0.04 -0.07  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 621
+ 214.5s ENGAGED OK                    thr +0.28  rates(FRD) -0.04 +0.00 +0.00  pos +0.02 -0.02 -0.05  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 3 ms  rates from px4  overruns 621
+ 215.0s ENGAGED OK                    thr +0.29  rates(FRD) -0.05 -0.02 -0.00  pos +0.05 -0.00 -0.03  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 5 ms  rates from px4  overruns 621
+ 215.5s ENGAGED OK                    thr +0.28  rates(FRD) +0.00 +0.03 -0.00  pos +0.07 +0.01 -0.02  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 9 ms  rates from px4  overruns 621
+ 216.0s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 -0.01 -0.01  pos +0.07 +0.01 -0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 621
+ 216.5s ENGAGED OK                    thr +0.28  rates(FRD) +0.01 +0.01 -0.01  pos +0.08 +0.01 +0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 621
+ 217.0s ENGAGED OK                    thr +0.28  rates(FRD) -0.06 -0.03 -0.02  pos +0.08 +0.00 +0.01  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 14 ms  rates from px4  overruns 621
+ 217.6s ENGAGED OK                    thr +0.28  rates(FRD) -0.08 +0.00 -0.01  pos +0.08 +0.02 +0.02  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 621
+ 218.1s ENGAGED OK                    thr +0.28  rates(FRD) -0.03 -0.02 -0.01  pos +0.07 +0.05 +0.01  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 6 ms  rates from px4  overruns 621
+ 218.6s ENGAGED OK                    thr +0.29  rates(FRD) -0.02 -0.03 -0.01  pos +0.06 +0.05 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 621
+
+=========================================================================
+ DISENGAGED  [t = 218.69 s]
+  PX4 left OFFBOARD (pilot switched mode, disarmed, or heartbeat lost).
+  Any hold or abort is cleared. Control is with the pilot.
+=========================================================================
+
+ 219.1s idle    OK                    thr +0.28  rates(FRD) -0.02 +0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 621
+ 219.6s idle    OK                    thr +0.28  rates(FRD) -0.01 +0.06 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 621
+ 220.1s idle    OK                    thr +0.24  rates(FRD) +0.02 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 621
+ 220.6s idle    OK                    thr +0.27  rates(FRD) +0.02 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 9 ms  rates from px4  overruns 621
+ 221.1s idle    OK                    thr +0.29  rates(FRD) -0.89 +0.10 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 8 ms  rates from px4  overruns 621
+ 221.6s idle    OK                    thr +0.28  rates(FRD) -0.17 +0.33 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 11 ms  rates from px4  overruns 621
+ 222.1s idle    OK                    thr +0.26  rates(FRD) +2.06 +0.22 +0.03  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 7 ms  rates from px4  overruns 621
+ 222.7s idle    OK                    thr +0.27  rates(FRD) -0.85 +0.26 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 20 ms  rates from px4  overruns 621
+ 223.2s idle    OK                    thr +0.18  rates(FRD) -0.05 +0.12 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 13 ms  rates from px4  overruns 621
+ 223.7s idle    OK                    thr +0.18  rates(FRD) +0.00 -0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 16 ms  px4 11 ms  rates from px4  overruns 621
+ 224.2s idle    OK                    thr +0.29  rates(FRD) +0.00 +0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 621
+ 224.7s idle    OK                    thr +0.27  rates(FRD) -0.03 -0.20 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 7 ms  rates from px4  overruns 621
+ 225.2s idle    OK                    thr +0.28  rates(FRD) +0.01 -0.04 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 621
+ 225.7s idle    OK                    thr +0.32  rates(FRD) +0.01 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 623
+ 226.2s idle    OK                    thr +0.37  rates(FRD) +0.04 +0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 623
+ 226.8s idle    OK                    thr +0.32  rates(FRD) -0.00 +0.07 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 14 ms  rates from px4  overruns 623
+ 227.3s idle    OK                    thr +0.27  rates(FRD) -0.05 -0.72 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 13 ms  rates from px4  overruns 623
+ 227.8s idle    OK                    thr +0.22  rates(FRD) -1.15 +0.18 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 623
+ 228.3s idle    OK                    thr +0.26  rates(FRD) -0.62 -0.01 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 623
+ 228.8s idle    OK                    thr +0.29  rates(FRD) -0.23 -0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 623
+ 229.3s idle    OK                    thr +0.29  rates(FRD) -0.33 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 623
+ 229.8s idle    OK                    thr +0.25  rates(FRD) +0.53 -0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 623
+ 230.3s idle    OK                    thr +0.25  rates(FRD) +0.37 +0.00 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 11 ms  rates from px4  overruns 623
+ 230.8s idle    OK                    thr +0.26  rates(FRD) +0.20 -0.26 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 623
+ 231.3s idle    OK                    thr +0.27  rates(FRD) +0.20 +0.32 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 623
+ 231.9s idle    OK                    thr +0.29  rates(FRD) +0.17 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 15 ms  rates from px4  overruns 623
+ 232.4s idle    OK                    thr +0.30  rates(FRD) -0.18 +0.09 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 623
+ 232.9s idle    OK                    thr +0.31  rates(FRD) -0.36 +0.13 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 623
+ 233.4s idle    OK                    thr +0.29  rates(FRD) -0.12 +0.21 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 22 ms  rates from px4  overruns 623
+ 233.9s idle    OK                    thr +0.19  rates(FRD) +1.98 +0.40 +0.04  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 0 ms  rates from px4  overruns 623
+ 234.5s idle    OK                    thr +0.18  rates(FRD) +0.79 +0.23 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 1 ms  rates from px4  overruns 623
+ 235.0s idle    OK                    thr +0.30  rates(FRD) +0.69 +0.29 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 8 ms  rates from px4  overruns 626
+ 235.5s idle    OK                    thr +0.32  rates(FRD) +0.57 -1.12 +0.04  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 626
+ 236.0s idle    OK                    thr +0.30  rates(FRD) -1.68 +0.15 -0.04  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 9 ms  rates from px4  overruns 626
+ 236.5s idle    OK                    thr +0.34  rates(FRD) -1.04 -0.13 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 626
+ 237.0s idle    OK                    thr +0.33  rates(FRD) -0.71 -0.20 +0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 17 ms  px4 6 ms  rates from px4  overruns 626
+ 237.5s idle    OK                    thr +0.27  rates(FRD) -0.80 -0.49 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 11 ms  rates from px4  overruns 626
+ 238.0s idle    OK                    thr +0.21  rates(FRD) -0.11 -0.01 +0.02  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 13 ms  rates from px4  overruns 626
+ 238.5s idle    OK                    thr +0.26  rates(FRD) +0.01 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 627
+ 239.0s idle    OK                    thr +0.28  rates(FRD) -0.16 +0.12 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 9 ms  rates from px4  overruns 627
+ 239.6s idle    OK                    thr +0.28  rates(FRD) +0.13 +0.12 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 4 ms  rates from px4  overruns 627
+ 240.1s idle    OK                    thr +0.28  rates(FRD) +0.87 +0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 627
+ 240.6s idle    OK                    thr +0.27  rates(FRD) +0.28 +0.11 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 627
+ 241.1s idle    OK                    thr +0.27  rates(FRD) +0.23 +0.08 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 12 ms  rates from px4  overruns 627
+ 241.6s idle    OK                    thr +0.28  rates(FRD) +0.34 +0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 627
+ 242.1s idle    OK                    thr +0.30  rates(FRD) +0.37 +0.10 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 2 ms  rates from px4  overruns 627
+ 242.6s idle    OK                    thr +0.27  rates(FRD) +0.19 +0.08 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 627
+ 243.1s idle    OK                    thr +0.24  rates(FRD) -0.61 +0.10 -0.01  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 10 ms  rates from px4  overruns 627
+ 243.6s idle    OK                    thr +0.24  rates(FRD) +0.05 -0.03 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 627
+ 244.1s idle    OK                    thr +0.29  rates(FRD) -0.10 +0.02 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 4 ms  rates from px4  overruns 627
+ 244.6s idle    OK                    thr +0.33  rates(FRD) -0.52 -0.01 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 627
+ 245.2s idle    OK                    thr +0.33  rates(FRD) -0.18 -0.03 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 5 ms  rates from px4  overruns 627
+ 245.7s idle    OK                    thr +0.27  rates(FRD) -0.18 +0.02 -0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 7 ms  rates from px4  overruns 627
+ 246.2s idle    OK                    thr +0.27  rates(FRD) -0.12 -0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 6 ms  rates from px4  overruns 627
+ 246.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 627
+ 247.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.05 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 627
+ 247.7s idle    OK                    thr +0.27  rates(FRD) -0.12 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 627
+ 248.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 10 ms  rates from px4  overruns 627
+ 248.7s idle    OK                    thr +0.27  rates(FRD) -0.12 -0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 5 ms  rates from px4  overruns 627
+ 249.2s idle    OK                    thr +0.27  rates(FRD) -0.13 -0.04 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 5 ms  rates from px4  overruns 627
+ 249.7s idle    OK                    thr +0.28  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 627
+ 250.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 11 ms  px4 2 ms  rates from px4  overruns 627
+ 250.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 4 ms  rates from px4  overruns 627
+ 251.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 8 ms  rates from px4  overruns 627
+ 251.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 627
+ 252.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 627
+ 252.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 627
+ 253.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 627
+ 253.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 627
+ 254.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 11 ms  rates from px4  overruns 627
+ 254.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 627
+ 255.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 627
+ 255.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 4 ms  rates from px4  overruns 629
+ 256.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 2 ms  rates from px4  overruns 629
+ 256.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 629
+ 257.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 6 ms  rates from px4  overruns 629
+ 257.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 629
+ 258.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 5 ms  rates from px4  overruns 629
+ 259.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 11 ms  rates from px4  overruns 629
+ 259.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 629
+ 260.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 629
+ 260.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 2 ms  rates from px4  overruns 629
+ 261.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 629
+ 261.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 5 ms  rates from px4  overruns 629
+ 262.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 4 ms  rates from px4  overruns 629
+ 262.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 16 ms  px4 5 ms  rates from px4  overruns 629
+ 263.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 629
+ 263.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 2 ms  rates from px4  overruns 629
+ 264.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 8 ms  rates from px4  overruns 629
+ 264.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 3 ms  rates from px4  overruns 629
+ 265.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 629
+ 265.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 8 ms  rates from px4  overruns 629
+ 266.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 23 ms  px4 11 ms  rates from px4  overruns 629
+ 266.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 629
+ 267.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 9 ms  rates from px4  overruns 629
+ 267.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 11 ms  rates from px4  overruns 629
+ 268.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 629
+ 268.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 629
+ 269.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 629
+ 269.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 7 ms  rates from px4  overruns 629
+ 270.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 12 ms  rates from px4  overruns 629
+ 270.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 8 ms  rates from px4  overruns 629
+ 271.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 68 ms  px4 7 ms  rates from px4  overruns 629
+ 271.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 629
+ 272.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 629
+ 272.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 12 ms  rates from px4  overruns 629
+ 273.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 10 ms  rates from px4  overruns 629
+ 273.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 2 ms  rates from px4  overruns 631
+ 274.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 23 ms  px4 12 ms  rates from px4  overruns 631
+ 274.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 631
+ 275.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 14 ms  px4 16 ms  rates from px4  overruns 631
+ 275.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 14 ms  rates from px4  overruns 631
+ 276.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 14 ms  px4 7 ms  rates from px4  overruns 631
+ 276.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 48 ms  px4 9 ms  rates from px4  overruns 631
+ 277.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 17 ms  rates from px4  overruns 631
+ 277.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 13 ms  rates from px4  overruns 631
+ 278.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 16 ms  rates from px4  overruns 631
+ 278.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 3 ms  rates from px4  overruns 631
+ 279.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 -0 ms  rates from px4  overruns 631
+ 279.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 14 ms  rates from px4  overruns 631
+ 280.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 12 ms  rates from px4  overruns 631
+ 280.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.07 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 33 ms  px4 16 ms  rates from px4  overruns 631
+ 281.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 11 ms  rates from px4  overruns 631
+ 281.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 6 ms  rates from px4  overruns 631
+ 282.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 631
+ 282.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 1 ms  rates from px4  overruns 632
+ 283.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 4 ms  rates from px4  overruns 632
+ 284.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 10 ms  px4 17 ms  rates from px4  overruns 636
+ 284.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 4 ms  rates from px4  overruns 641
+ 285.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 10 ms  rates from px4  overruns 646
+ 285.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 8 ms  rates from px4  overruns 647
+ 286.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 9 ms  rates from px4  overruns 647
+ 286.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 11 ms  rates from px4  overruns 647
+ 287.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 647
+ 287.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 14 ms  rates from px4  overruns 647
+ 288.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 34 ms  rates from px4  overruns 648
+ 288.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 8 ms  rates from px4  overruns 651
+ 289.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 5 ms  rates from px4  overruns 651
+ 289.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 3 ms  rates from px4  overruns 651
+ 290.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 12 ms  rates from px4  overruns 651
+ 290.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 651
+ 291.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 10 ms  rates from px4  overruns 651
+ 291.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 4 ms  rates from px4  overruns 651
+ 292.1s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 651
+ 292.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 8 ms  rates from px4  overruns 651
+ 293.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 6 ms  rates from px4  overruns 651
+ 293.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 13 ms  rates from px4  overruns 651
+ 294.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 24 ms  rates from px4  overruns 651
+ 294.7s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 8 ms  rates from px4  overruns 657
+ 295.2s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 7 ms  rates from px4  overruns 660
+ 295.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 8 ms  px4 1 ms  rates from px4  overruns 669
+ 296.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 674
+ 296.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 16 ms  rates from px4  overruns 678
+ 297.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 9 ms  rates from px4  overruns 681
+ 297.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 7 ms  rates from px4  overruns 683
+ 298.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 9 ms  px4 7 ms  rates from px4  overruns 683
+ 298.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 0 ms  rates from px4  overruns 690
+ 299.3s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 12 ms  rates from px4  overruns 690
+ 299.8s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 17 ms  rates from px4  overruns 696
+ 300.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 3 ms  px4 16 ms  rates from px4  overruns 696
+ 300.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 12 ms  rates from px4  overruns 696
+ 301.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 16 ms  rates from px4  overruns 698
+ 301.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 4 ms  px4 6 ms  rates from px4  overruns 705
+ 302.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 17 ms  rates from px4  overruns 705
+ 302.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 4 ms  rates from px4  overruns 705
+ 303.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 706
+ 303.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 6 ms  rates from px4  overruns 707
+ 304.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 4 ms  rates from px4  overruns 709
+ 304.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 12 ms  px4 5 ms  rates from px4  overruns 717
+ 305.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 11 ms  rates from px4  overruns 718
+ 305.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 17 ms  rates from px4  overruns 720
+ 306.4s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 5 ms  rates from px4  overruns 725
+ 306.9s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 7 ms  px4 4 ms  rates from px4  overruns 729
+ 307.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 1 ms  px4 8 ms  rates from px4  overruns 734
+ 308.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 8 ms  rates from px4  overruns 734
+ 308.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 11 ms  rates from px4  overruns 737
+ 309.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 16 ms  rates from px4  overruns 742
+ 309.5s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 5 ms  px4 19 ms  rates from px4  overruns 747
+ 310.0s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 6 ms  px4 17 ms  rates from px4  overruns 752
+ 310.6s idle    OK                    thr +0.27  rates(FRD) -0.11 -0.06 +0.00  pos +0.00 +0.00 +0.00  ref +0.00 +0.00 +0.00  mocap 2 ms  px4 11 ms  rates from px4  overruns 754
+
+stopped; no more setpoints are being sent
+safety events this run: 0 abort(s), 1 fence hold(s)  (details: runs/deploy/deploy_20261207_032818_events.txt)
