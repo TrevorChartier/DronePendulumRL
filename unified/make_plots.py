@@ -94,12 +94,12 @@ def make_traj_plot(data: dict[str, dict]) -> Path:
     })
     short_names = {
         "mpc_full": "MPC (full)",
-        "mpc_kf": "MPC (KF)",
+        "mpc_kf": "MPC (drone KF)",
         "ppo_res_full": "Res. PPO (full)",
-        "ppo_res_obs": "Res. PPO (obs)*",
+        "ppo_res_obs": "Res. PPO (drone)*",
         "ppo_direct_full": "Dir. PPO (full)",
         "mbrl_full": "MBRL (full)",
-        "mbrl_obs": "MBRL (obs)",
+        "mbrl_obs": "MBRL (drone)",
         "geometric": "Geometric",
         "pd": "PD",
     }
